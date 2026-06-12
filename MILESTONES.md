@@ -23,5 +23,9 @@
 - Cached TorchVision VGG16 and LPIPS VGG weights locally so compute jobs do not need internet during evaluation.
 - Validated the workspace structure and reference scoring schema with `python validate.py`.
 
+### [2026-06-12 01:35] - none
+- Fixed the first setup failure by changing local CUDA extension installs in `environment/setup.sh` from runtime `/home/user/...` paths to repository-relative paths.
+- Added an explicit `TORCH_CUDA_ARCH_LIST` for CUDA extension builds during setup.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.

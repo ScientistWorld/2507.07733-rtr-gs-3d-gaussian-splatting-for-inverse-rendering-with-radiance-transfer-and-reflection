@@ -16,6 +16,9 @@
 
 set -e
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-7.0;7.5;8.0;8.6;8.9}"
+
 uv pip install --system \
   torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu121
 
@@ -38,8 +41,8 @@ uv pip install --system \
   open3d==0.18.0
 
 # CUDA extensions used by the official RTR-GS renderer and baking code.
-uv pip install --system /home/user/method/RTR-GS/submodules/simple-knn
-uv pip install --system /home/user/method/RTR-GS/submodules/rtr_gs-rasterization
-uv pip install --system /home/user/method/RTR-GS/submodules/gs-ir
-uv pip install --system /home/user/method/RTR-GS/submodules/diff-gaussian-rasterization
-uv pip install --system /home/user/method/RTR-GS/submodules/nvdiffrast
+uv pip install --system "$REPO_ROOT/method/RTR-GS/submodules/simple-knn"
+uv pip install --system "$REPO_ROOT/method/RTR-GS/submodules/rtr_gs-rasterization"
+uv pip install --system "$REPO_ROOT/method/RTR-GS/submodules/gs-ir"
+uv pip install --system "$REPO_ROOT/method/RTR-GS/submodules/diff-gaussian-rasterization"
+uv pip install --system "$REPO_ROOT/method/RTR-GS/submodules/nvdiffrast"
