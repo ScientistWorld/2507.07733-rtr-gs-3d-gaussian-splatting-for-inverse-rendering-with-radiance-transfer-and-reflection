@@ -25,6 +25,7 @@
 - `/home/user/shared/datasets` was not writable in this environment, so the verified TensoIR armadillo archive is cached in workspace-local `data/downloads/` and recreated by `scripts/download.sh`.
 - The bundled official LPIPS code would otherwise download VGG/LPIPS weights at runtime; these weights are now cached in `data/downloads/torch` and `TORCH_HOME` is set in `scripts/method.sh`.
 - First environment setup attempt failed before job submission because local CUDA extensions were installed from `/home/user/...`, but setup does not expose the repository at that runtime mount path. `environment/setup.sh` now resolves the repo root from its own location and installs the vendored extension directories from there.
+- Second environment setup attempt reached the local extension build, then failed because uv's isolated build environment did not include `torch` for `setup.py`. Local PyTorch/CUDA extensions are now installed with `uv pip install --no-build-isolation` after torch is installed into system Python.
 
 ## Deviations from Paper
 

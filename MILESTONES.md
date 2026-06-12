@@ -27,5 +27,8 @@
 - Fixed the first setup failure by changing local CUDA extension installs in `environment/setup.sh` from runtime `/home/user/...` paths to repository-relative paths.
 - Added an explicit `TORCH_CUDA_ARCH_LIST` for CUDA extension builds during setup.
 
+### [2026-06-12 01:45] - none
+- Fixed the second setup failure by disabling uv build isolation for vendored PyTorch/CUDA extensions whose `setup.py` imports `torch`.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.
