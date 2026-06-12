@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: pending
+action: submit
 gpus: 1
-test: false
+test: true
 milestone: none
-notes: ""
+notes: "Smoke test official RTR-GS two-stage pipeline on TensoIR armadillo with reduced iterations; verifies container, CUDA extensions, data prep, train-bake-eval, and score writing."

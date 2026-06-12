@@ -27,6 +27,7 @@
 - First environment setup attempt failed before job submission because local CUDA extensions were installed from `/home/user/...`, but setup does not expose the repository at that runtime mount path. `environment/setup.sh` now resolves the repo root from its own location and installs the vendored extension directories from there.
 - Second environment setup attempt reached the local extension build, then failed because uv's isolated build environment did not include `torch` for `setup.py`. Local PyTorch/CUDA extensions are now installed with `uv pip install --no-build-isolation` after torch is installed into system Python.
 - Third environment setup attempt reached `nvcc`, then failed because CUDA tried to write temporary files under an unavailable `/home/user/storage/.../tmp` path. Setup now forces `TMPDIR` and `CUDA_CACHE_PATH` into ignored workspace-local `tmp/` directories, sets `MAX_JOBS=1`, and builds a compact `8.0+PTX` CUDA arch target to reduce setup pressure.
+- Fourth environment setup attempt reached the `gs-ir` CUDA extension, then failed because the vendored source used fixed-width integer aliases without including `<cstdint>` under the current CUDA/PyTorch toolchain. The header now includes `<cstdint>`, the stray bare `-I` nvcc argument was removed, and setup now unconditionally builds local extensions with one worker.
 
 ## Deviations from Paper
 

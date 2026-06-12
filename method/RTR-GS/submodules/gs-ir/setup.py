@@ -26,7 +26,7 @@ setup(
                 "src/irradiance_kernel.cu",
                 "src/occlusion_kernel.cu",
             ],
-            extra_compile_args={"nvcc": ["-I"]},
+            extra_compile_args={"nvcc": []},
         )
     ],
     cmdclass={"build_ext": BuildExtension},

@@ -34,5 +34,9 @@
 - Fixed the third setup failure by moving CUDA compiler temporary output and cache paths to workspace-local `tmp/` directories.
 - Reduced extension build parallelism and CUDA architecture targets to make setup less likely to time out.
 
+### [2026-06-12 02:05] - none
+- Fixed the fourth setup failure in the vendored `gs-ir` CUDA extension by adding the missing fixed-width integer include.
+- Removed an invalid bare `-I` nvcc argument from `gs-ir` setup and forced single-worker extension builds for stability.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.
