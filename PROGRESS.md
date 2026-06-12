@@ -6,12 +6,13 @@
 - The official RTR-GS codebase is vendored under `method/RTR-GS`, including required CUDA extension submodules.
 - `scripts/download.sh` can recreate the required TensoIR armadillo archive and the evaluation-time LPIPS/VGG weights from verified URLs.
 - `scripts/method.sh` runs the official two-stage procedure: stage-1 hybrid training, occlusion baking, stage-2 hybrid/PBR training, NVS rendering/evaluation, then score aggregation.
-- `scripts/evaluate.sh` reads method artifacts and writes `scoring/scores.json` without importing from `method/`.
+- `scripts/evaluate.sh` reads method artifacts and writes `scoring/scores.json` without importing from `method/`; its output now uses the same experiment and method keys as `scoring/reference.json`.
 - `python validate.py` passes for the current workspace structure and `scoring/reference.json`.
 
 ## Results
 
 - No reproduced scores yet. Job `9693413a-26e` confirmed the reduced armadillo smoke run still reaches RTR-GS stage-1 optimization with PSNR improving from about 9.3 to 18.9 before the rasterizer duplicate-count invariant fails. The latest patch copies the prefix-sum count as `uint32_t` and reports host-side summaries of per-Gaussian tile counts and scan offsets if the invariant is violated again.
+- Continuation audit on 2026-06-12 found the implementation is the official RTR-GS algorithm rather than a surrogate, and the evaluator is independent from `method/`. No real `scores.json` exists yet.
 
 ## Remaining
 
@@ -39,6 +40,7 @@
 - Job `88ece203-a2a` showed the setup-overlay rebuild worked: the same invalid state now raises `Invalid rasterizer duplicate count from preprocessing` instead of trying to allocate a huge tensor. The rasterizer now skips projected Gaussian centers outside the image plus their radius before calling the unsigned rectangle helper, validates `rect_max > rect_min`, computes tile counts in 64-bit arithmetic, and mirrors the rectangle validity check in duplicate emission.
 - Job `9693413a-26e` rebuilt and reran the off-screen rectangle clamp. It still failed after four stage-1 iterations at the duplicate-count guard, so the next run adds diagnostics for `num_rendered`, maximum valid duplicate count, tile-grid dimensions, per-Gaussian touched-tile maximum/sum, and prefix-scan maximum/first invalid offset. This should distinguish a bad footprint count from a bad CUB scan or memory overwrite without changing the RTR-GS rendering path for valid states.
 - Push-forward attempt after the system stop adds a rasterizer sanitizer that zeros impossible per-Gaussian tile counts and radii before CUB prefix-sum sizing. Valid RTR-GS Gaussian footprints still use the same binning, sorting, and rendering computation; the sanitizer only prevents degenerate optimizer states from corrupting buffer allocation.
+- Continuation audit found `eval/aggregate_scores.py` was writing replacement experiment and method names that did not align with `reference.json`. It now emits `nvs_object_level` / `relighting_object_level` results under the `RTR-GS` method key so `validate.py --compare` can compare reproduced metrics directly to the paper references.
 
 ## Deviations from Paper
 

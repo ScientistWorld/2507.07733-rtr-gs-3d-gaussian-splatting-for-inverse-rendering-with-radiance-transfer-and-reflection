@@ -35,7 +35,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-root", default="outputs/rtr_gs/tensoir/armadillo")
     parser.add_argument("--scores", default="scoring/scores.json")
-    parser.add_argument("--method-name", default="rtr_gs_reproduction")
+    parser.add_argument("--method-name", default="RTR-GS")
     parser.add_argument("--object", default="armadillo")
     parser.add_argument("--stage1-iters", type=int, default=None)
     parser.add_argument("--stage2-iters", type=int, default=None)
@@ -50,68 +50,61 @@ def main() -> None:
     relight_metric_files = sorted(relight_dir.glob("metric_*.txt"))
     relight_metrics = [read_metrics(path) for path in relight_metric_files]
 
-    method_scores: dict[str, float | str | int] = {"object": args.object}
+    method_scores: dict[str, float | int] = {}
     if "psnr_pbr" in eval_metrics:
-        method_scores["nvs_psnr"] = eval_metrics["psnr_pbr"]
-        method_scores["nvs_ssim"] = eval_metrics.get("ssim_pbr", 0.0)
-        method_scores["nvs_lpips"] = eval_metrics.get("lpips_pbr", 0.0)
+        method_scores["tensoir_psnr"] = eval_metrics["psnr_pbr"]
+        method_scores["tensoir_ssim"] = eval_metrics.get("ssim_pbr", 0.0)
+        method_scores["tensoir_lpips"] = eval_metrics.get("lpips_pbr", 0.0)
     elif "psnr" in eval_metrics:
-        method_scores["nvs_psnr"] = eval_metrics["psnr"]
-        method_scores["nvs_ssim"] = eval_metrics.get("ssim", 0.0)
-        method_scores["nvs_lpips"] = eval_metrics.get("lpips", 0.0)
+        method_scores["tensoir_psnr"] = eval_metrics["psnr"]
+        method_scores["tensoir_ssim"] = eval_metrics.get("ssim", 0.0)
+        method_scores["tensoir_lpips"] = eval_metrics.get("lpips", 0.0)
 
     valid_relight = [m for m in relight_metrics if "psnr_pbr" in m]
     if valid_relight:
-        method_scores["relighting_psnr"] = mean(m["psnr_pbr"] for m in valid_relight)
-        method_scores["relighting_ssim"] = mean(m.get("ssim_pbr", 0.0) for m in valid_relight)
-        method_scores["relighting_lpips"] = mean(m.get("lpips_pbr", 0.0) for m in valid_relight)
+        method_scores["relight_tensoir_psnr"] = mean(m["psnr_pbr"] for m in valid_relight)
+        method_scores["relight_tensoir_ssim"] = mean(m.get("ssim_pbr", 0.0) for m in valid_relight)
+        method_scores["relight_tensoir_lpips"] = mean(m.get("lpips_pbr", 0.0) for m in valid_relight)
         method_scores["relighting_envmaps"] = len(valid_relight)
 
     if args.stage1_iters is not None:
         method_scores["stage1_iterations"] = args.stage1_iters
     if args.stage2_iters is not None:
-        method_scores["stage2_total_iterations"] = args.stage2_iters
+        method_scores["training_iterations"] = args.stage2_iters
 
-    if "nvs_psnr" not in method_scores and "relighting_psnr" not in method_scores:
+    if "tensoir_psnr" not in method_scores and "relight_tensoir_psnr" not in method_scores:
         raise SystemExit(f"No usable metrics found under {run_root}")
 
-    scores = {
-        "experiments": {
-            "tensoir_single_object_nvs": {
-                "results": {
-                    args.method_name: {
-                        k: v
-                        for k, v in method_scores.items()
-                        if k
-                        in {
-                            "object",
-                            "nvs_psnr",
-                            "nvs_ssim",
-                            "nvs_lpips",
-                            "stage1_iterations",
-                            "stage2_total_iterations",
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if "relighting_psnr" in method_scores:
-        scores["experiments"]["tensoir_single_object_relighting"] = {
+    scores = {"experiments": {}}
+    if "tensoir_psnr" in method_scores:
+        scores["experiments"]["nvs_object_level"] = {
             "results": {
                 args.method_name: {
                     k: v
                     for k, v in method_scores.items()
                     if k
                     in {
-                        "object",
-                        "relighting_psnr",
-                        "relighting_ssim",
-                        "relighting_lpips",
-                        "relighting_envmaps",
-                        "stage1_iterations",
-                        "stage2_total_iterations",
+                        "tensoir_psnr",
+                        "tensoir_ssim",
+                        "tensoir_lpips",
+                        "training_iterations",
                     }
+                }
+            }
+        }
+    if "relight_tensoir_psnr" in method_scores:
+        scores["experiments"]["relighting_object_level"] = {
+            "results": {
+                args.method_name: {
+                    "tensoir_psnr": method_scores["relight_tensoir_psnr"],
+                    "tensoir_ssim": method_scores["relight_tensoir_ssim"],
+                    "tensoir_lpips": method_scores["relight_tensoir_lpips"],
+                    "relighting_envmaps": method_scores["relighting_envmaps"],
+                    **(
+                        {"training_iterations": method_scores["training_iterations"]}
+                        if "training_iterations" in method_scores
+                        else {}
+                    ),
                 }
             }
         }

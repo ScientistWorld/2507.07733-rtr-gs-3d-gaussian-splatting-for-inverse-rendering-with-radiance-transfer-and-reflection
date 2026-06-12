@@ -18,4 +18,9 @@
 ### [2026-06-12 04:00] - none
 - Preparing a one-hour GPU smoke submission to rebuild the patched rasterizer and test whether the reduced full RTR-GS pipeline now completes end-to-end.
 
+### [2026-06-12 04:20] - none
+- Audited the continuation workspace: implementation is the official RTR-GS method, evaluation is artifact-based and separated from `method/`, and no reproduced scores exist yet.
+- Fixed score aggregation so reproduced TensoIR metrics use the paper's `reference.json` experiment and method keys.
+- Preparing to submit the reduced full-pipeline smoke job again; milestone stays `none` until the method completes end-to-end.
+
 ## Stop Justification

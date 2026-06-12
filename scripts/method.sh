@@ -118,4 +118,4 @@ fi
 
 cd /home/user
 STAGE1_ITERS="$STAGE1_ITERS" STAGE2_ITERS="$STAGE2_ITERS" \
-  bash scripts/evaluate.sh "$RUN_ROOT" rtr_gs_reproduction "$OBJECT_NAME"
+  bash scripts/evaluate.sh "$RUN_ROOT" RTR-GS "$OBJECT_NAME"
