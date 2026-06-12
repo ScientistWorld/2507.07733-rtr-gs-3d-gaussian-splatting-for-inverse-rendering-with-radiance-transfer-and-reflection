@@ -49,6 +49,7 @@ uv pip install --system --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodule
 # Reinstall the patched rasterizer from source whenever setup is rerun. The
 # scheduler keys off environment files, so this marker forces the overlay to
 # pick up local CUDA source fixes instead of keeping an older built extension.
+# Patch marker: finite off-screen rectangle clamp in rasterizer preprocessing.
 uv pip uninstall --system rtr_gs_rasterization rtr-gs-rasterization || true
 uv pip install --system --force-reinstall --no-deps --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/rtr_gs-rasterization"
 uv pip install --system --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/gs-ir"

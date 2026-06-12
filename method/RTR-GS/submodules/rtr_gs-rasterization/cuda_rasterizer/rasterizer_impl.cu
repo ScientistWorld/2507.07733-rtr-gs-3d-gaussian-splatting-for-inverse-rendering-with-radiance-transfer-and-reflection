@@ -90,6 +90,8 @@ __global__ void duplicateWithKeys(
 		uint2 rect_min, rect_max;
 
 		getRect(points_xy[idx], radii[idx], rect_min, rect_max, grid);
+		if (rect_max.x <= rect_min.x || rect_max.y <= rect_min.y)
+			return;
 
 		// For each tile that the bounding rect overlaps, emit a 
 		// key/value pair. The key is |  tile ID  |      depth      |,

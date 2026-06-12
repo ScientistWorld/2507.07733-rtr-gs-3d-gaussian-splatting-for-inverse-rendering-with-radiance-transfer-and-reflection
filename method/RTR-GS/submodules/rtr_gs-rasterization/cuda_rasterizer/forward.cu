@@ -243,12 +243,18 @@ __global__ void preprocessCUDA(int P, int D, int M,
 	float2 point_image = { ndc2Pix(p_proj.x, W), ndc2Pix(p_proj.y, H) };
 	if (!isfinite(point_image.x) || !isfinite(point_image.y))
 		return;
+	if (point_image.x < -my_radius || point_image.x > W + my_radius ||
+		point_image.y < -my_radius || point_image.y > H + my_radius)
+		return;
 	uint2 rect_min, rect_max;
 	getRect(point_image, my_radius, rect_min, rect_max, grid);
-	uint32_t touched = (rect_max.y - rect_min.y) * (rect_max.x - rect_min.x);
-	uint32_t max_touched = grid.x * grid.y;
-	if (touched == 0 || touched > max_touched)
+	if (rect_max.x <= rect_min.x || rect_max.y <= rect_min.y)
 		return;
+	uint64_t touched64 = static_cast<uint64_t>(rect_max.y - rect_min.y) * static_cast<uint64_t>(rect_max.x - rect_min.x);
+	uint64_t max_touched = static_cast<uint64_t>(grid.x) * static_cast<uint64_t>(grid.y);
+	if (touched64 == 0 || touched64 > max_touched)
+		return;
+	uint32_t touched = static_cast<uint32_t>(touched64);
 
 	// If colors have been precomputed, use them, otherwise convert
 	// spherical harmonics coefficients to RGB color.
