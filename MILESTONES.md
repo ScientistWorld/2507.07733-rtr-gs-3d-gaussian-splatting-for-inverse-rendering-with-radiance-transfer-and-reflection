@@ -38,5 +38,9 @@
 - Fixed the fourth setup failure in the vendored `gs-ir` CUDA extension by adding the missing fixed-width integer include.
 - Removed an invalid bare `-I` nvcc argument from `gs-ir` setup and forced single-worker extension builds for stability.
 
+### [2026-06-12 02:12] - none
+- Job `b198f5e2-3ab` passed environment setup and reached runtime, but failed before training during TensoIR extraction.
+- Fixed `data/prepare_tensoir.py` to handle root-level TensoIR scene archives and stale partial extraction directories.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.

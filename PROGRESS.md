@@ -11,7 +11,7 @@
 
 ## Results
 
-- No reproduced scores yet. The first compute job will run a reduced-iteration smoke test on TensoIR armadillo to verify the container, CUDA extensions, data preparation, training, baking, rendering, and score writing.
+- No reproduced scores yet. The first compute job reached runtime after environment setup but failed in data preparation before training; the next job retries the same reduced-iteration smoke test after fixing the archive layout handling.
 
 ## Remaining
 
@@ -28,6 +28,7 @@
 - Second environment setup attempt reached the local extension build, then failed because uv's isolated build environment did not include `torch` for `setup.py`. Local PyTorch/CUDA extensions are now installed with `uv pip install --no-build-isolation` after torch is installed into system Python.
 - Third environment setup attempt reached `nvcc`, then failed because CUDA tried to write temporary files under an unavailable `/home/user/storage/.../tmp` path. Setup now forces `TMPDIR` and `CUDA_CACHE_PATH` into ignored workspace-local `tmp/` directories, sets `MAX_JOBS=1`, and builds a compact `8.0+PTX` CUDA arch target to reduce setup pressure.
 - Fourth environment setup attempt reached the `gs-ir` CUDA extension, then failed because the vendored source used fixed-width integer aliases without including `<cstdint>` under the current CUDA/PyTorch toolchain. The header now includes `<cstdint>`, the stray bare `-I` nvcc argument was removed, and setup now unconditionally builds local extensions with one worker.
+- Job `b198f5e2-3ab` passed environment setup and started runtime, then failed because the TensoIR armadillo archive extracts the valid scene at the archive root instead of inside an `armadillo/` wrapper directory. `data/prepare_tensoir.py` now accepts root-level scene metadata and clears stale partial extracts before retrying.
 
 ## Deviations from Paper
 

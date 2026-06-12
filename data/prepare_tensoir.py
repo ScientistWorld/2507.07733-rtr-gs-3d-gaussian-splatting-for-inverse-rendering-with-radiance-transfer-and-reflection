@@ -5,11 +5,16 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import zipfile
 from pathlib import Path
 
 
 def find_scene_dir(root: Path, object_name: str) -> Path:
+    if (root / "transforms_train.json").exists() and (
+        root / "transforms_test.json"
+    ).exists():
+        return root
     candidates = [p for p in root.rglob(object_name) if p.is_dir()]
     for candidate in candidates:
         if (candidate / "transforms_train.json").exists() and (
@@ -37,6 +42,10 @@ def main() -> None:
     if marker.exists():
         print(f"Dataset already prepared at {target}")
         return
+    if target.exists() and (target / "transforms_train.json").exists():
+        marker.write_text("prepared\n")
+        print(f"Dataset already prepared at {target}")
+        return
     if not archive.exists():
         raise FileNotFoundError(
             f"Missing {archive}. Run scripts/download.sh before submitting jobs."
@@ -44,7 +53,9 @@ def main() -> None:
 
     output_root.mkdir(parents=True, exist_ok=True)
     extract_tmp = output_root / f".extract_{args.object}"
-    extract_tmp.mkdir(parents=True, exist_ok=True)
+    if extract_tmp.exists():
+        shutil.rmtree(extract_tmp)
+    extract_tmp.mkdir(parents=True)
     print(f"Extracting {archive} to {extract_tmp}")
     with zipfile.ZipFile(archive) as zf:
         zf.extractall(extract_tmp)
