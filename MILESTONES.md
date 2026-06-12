@@ -79,4 +79,4 @@
 - Added unsigned prefix-sum copying and detailed duplicate-count diagnostics to the vendored RTR-GS rasterizer so the next job can identify whether the bad value comes from footprint counting, prefix scanning, or memory overwrite.
 
 ## Stop Justification
-- Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.
+- Stopped by the system after 10 consecutive failed jobs. The official RTR-GS code reached stage-1 optimization on the TensoIR armadillo smoke run, but it never completed the method script end to end; no milestone above `none` is claimed.

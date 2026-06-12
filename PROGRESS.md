@@ -15,7 +15,8 @@
 
 ## Remaining
 
-- Run the smoke job and fix any container/runtime issues.
+- Stopped by the system after 10 consecutive failed jobs; no further submissions will be made for this paper.
+- Run the smoke job and fix the RTR-GS rasterizer duplicate-count failure if the paper is reopened.
 - After `method_runs`, run a longer RTR-GS training job on armadillo to test the core NVS and inverse-rendering claim.
 - Enable relighting evaluation once `.hdr` environment maps or an equivalent verified local relighting set is available.
 - Add final scoring documentation files after reproduced scores exist.
