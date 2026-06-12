@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry reduced RTR-GS armadillo smoke test after replacing BRDF LUT sampling with explicit bilinear lookup; CUDA errors are synchronous for diagnosis."
+notes: "Diagnostic reduced RTR-GS armadillo smoke test with RTR_GS_DEBUG=1 to pinpoint the rasterizer CUDA kernel causing the first-iteration illegal memory access."
