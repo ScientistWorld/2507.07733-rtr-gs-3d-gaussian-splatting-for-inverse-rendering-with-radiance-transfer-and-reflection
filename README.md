@@ -1,3 +1,22 @@
+# Overview
+
+- **Paper ID:** 2507.07733
+- **Title:** RTR-GS: 3D Gaussian Splatting for Inverse Rendering with Radiance Transfer and Reflection
+- **Domain:** Computer Vision / Neural Rendering / Inverse Rendering
+- **TL;DR:** RTR-GS extends 3D Gaussian Splatting for inverse rendering of diffuse and reflective objects, targeting novel view synthesis, relighting, normal estimation, and material-light decomposition while retaining fast training and real-time rendering.
+
+## Short Summary
+
+The paper addresses inverse rendering from multi-view images, where the goal is to recover geometry, materials, and lighting well enough to synthesize novel views and relight objects. It focuses on scenes and objects with strong view-dependent reflections, where standard 3DGS radiance models can overfit high-frequency appearance and create poor geometry. RTR-GS combines Gaussian splatting with radiance transfer, reflection modeling, deferred physically based rendering, baked visibility, and indirect-light parameters. The reported results improve NVS and relighting quality on TensoIR, Shiny Blender, and Stanford ORB, with especially strong gains on reflective objects and real-time rendering speeds.
+
+## Key Results
+
+- On object-level NVS, the full RTR-GS model reports 39.17 PSNR on TensoIR, 33.99 on Shiny Blender, and 39.81 on Stanford ORB, with 0.5h training time and 133 FPS; the hybrid-rendering branch reports even higher NVS PSNR but lower FPS.
+- On relighting, RTR-GS reports 30.10 PSNR on TensoIR, 26.16 on Shiny Blender, and 28.93 on Stanford ORB, outperforming the compared inverse-rendering baselines in the table averages.
+- On normal estimation, RTR-GS reports the best Shiny Blender MAE among listed Gaussian methods at 3.091, while on TensoIR it is close to the strongest baseline rather than best.
+
+---
+
 # Problem Definition
 
 What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
@@ -6,15 +25,164 @@ Do NOT describe the paper's method or solution here — only the problem itself.
 
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Given posed multi-view images of an object or scene under fixed unknown illumination, can a system recover a representation that supports accurate novel view synthesis, physically credible relighting under new environment maps, high-quality surface normals, and useful material-light decomposition, including for highly reflective surfaces?
+
+The central gap is that reflective objects produce high-frequency, view-dependent appearance that can be hard to separate from geometry and lighting. A solution must avoid explaining reflections with incorrect geometry or scene artifacts, because those errors degrade both novel views and downstream relighting.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Reliable inverse rendering enables object relighting, material editing, lighting estimation, and scene reuse in graphics, AR/VR, and content creation from ordinary multi-view captures. Reflective objects are common and are a major failure case for many reconstruction and relighting systems.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful solution should render held-out views accurately, relight the scene under novel environment maps with realistic shadows and reflections, estimate normals with low angular error, recover plausible appearance factors, and preserve practical training and inference efficiency.
+
+---
+
+# Paper's Method
+
+How the paper approaches the problem, i.e. the paper's core contributions.
+
+## Key Contribution
+
+RTR-GS is a 3D Gaussian Splatting inverse-rendering framework designed for objects with arbitrary reflectance, including reflective surfaces. Its core contribution is a two-stage rendering and decomposition pipeline that separates high-frequency reflections from lower-frequency radiance during geometry recovery, then uses physically based deferred rendering to recover materials and lighting for relighting and editing.
+
+## Approach
+
+The representation starts from 3D Gaussians initialized from random points or COLMAP sparse points. Each Gaussian's normal is defined as its shortest axis and optimized using both depth-derived pseudo-normal consistency and rendering gradients from reflection-aware deferred shading. A simplified normal propagation step periodically boosts opacity to improve robustness under extreme specular reflections.
+
+For the initial reconstruction, RTR-GS uses a hybrid rendering branch. It computes a radiance color per Gaussian with radiance transfer instead of independent spherical harmonics, using shared spherical-harmonic lighting and a small MLP to decode view-dependent transfer features. It also computes reflection in screen space with deferred rendering from a learnable reflection cubemap, reflection tint, reflection roughness, blended normals, and view direction. The final hybrid RGB blends radiance and reflection using a learned reflection intensity.
+
+After geometry recovery, visibility is baked into a 128^3 voxel grid. A physically based deferred branch then decomposes appearance into albedo, metallic, roughness, an environment cubemap, and per-Gaussian diffuse indirect lighting. This branch uses image-based lighting, split-sum microfacet specular shading, a BRDF LUT, filtered cubemaps, baked visibility, and an indirect-light parameter. During decomposition, the hybrid and PBR branches are supervised jointly instead of freezing geometry or using only PBR.
+
+Optimization uses L1 plus D-SSIM rendering losses, light regularization encouraging neutral incident light, a metal-reflection prior tying metallic values to reflection intensity, normal consistency, bilateral smoothness on material/normal/reflection buffers, and an optional object mask loss. The paper reports 30,000 iterations for the hybrid stage, then 10,000 joint iterations after visibility baking.
+
+## Main Claims
+
+Primary claims:
+
+- The hybrid reconstruction design improves novel view synthesis and geometry recovery for reflective objects by reducing floating artifacts and preserving high-frequency appearance.
+- The full inverse-rendering system improves relighting quality on synthetic and real object-level benchmarks while remaining efficient to train and render.
+
+Secondary claims:
+
+- Radiance transfer is a better low-frequency radiance representation than spherical harmonics for this setting.
+- Jointly supervising hybrid and PBR branches during decomposition is better than freezing geometry or disabling the hybrid branch.
+- The decomposition produces useful albedo, metallic, roughness, normal, and lighting estimates that support material editing.
+
+---
+
+# Evaluation
+
+How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
+
+## Metrics
+
+- **PSNR**: image reconstruction fidelity in dB; higher is better.
+- **SSIM**: structural similarity between predicted and ground-truth images; higher is better.
+- **LPIPS**: learned perceptual distance; lower is better.
+- **Normal MAE**: mean angular error between predicted and ground-truth normals; lower is better.
+- **Training time**: wall-clock time reported for training on the benchmark hardware; lower is better when quality is comparable.
+- **FPS**: rendered frames per second at the paper's evaluation setting; higher is better.
+- **Training iterations**: number of optimization iterations used to obtain a result; lower is a resource constraint when quality is comparable.
+
+## Baselines and Targets
+
+Reference baselines in the paper include NeRO, TensoIR, GS-IR, R3DG, 3DGS-DR, and GaussianShader/GShader where applicable. The paper's primary targets are the reported RTR-GS averages:
+
+- **Object-level NVS**: 39.17/0.985/0.021 on TensoIR, 33.99/0.971/0.061 on Shiny Blender, and 39.81/0.990/0.016 on Stanford ORB for PSNR/SSIM/LPIPS, with 0.5h training time and 133 FPS.
+- **Hybrid-rendering NVS reference**: 41.39/0.988/0.017 on TensoIR, 35.24/0.975/0.055 on Shiny Blender, and 40.49/0.991/0.014 on Stanford ORB, with 0.5h training time and 96 FPS.
+- **Relighting**: 30.10/0.944/0.053 on TensoIR, 26.16/0.928/0.084 on Shiny Blender, and 28.93/0.967/0.029 on Stanford ORB for PSNR/SSIM/LPIPS.
+- **Normal estimation**: 5.347 MAE on TensoIR and 3.091 MAE on Shiny Blender.
+- **Ablation target on Shiny Blender**: full model reports 33.99 NVS PSNR and 26.16 relighting PSNR; removing individual claimed components or changing the decomposition protocol should reduce those scores.
+
+## Evaluation Protocol
+
+Evaluate NVS and relighting on the same datasets and held-out views used by the paper: TensoIR, Shiny Blender, Stanford ORB, plus Ref-Real and Mip-NeRF 360 for additional NVS. For synthetic TensoIR and Shiny Blender relighting, average results over all test viewpoints under five environment maps; the Shiny Blender ball object has no relighting ground truth and should not be included in quantitative relighting. For Stanford ORB relighting, use the provided 20 image-environment map pairs and do not apply albedo scaling.
+
+For relighting on TensoIR and Shiny Blender, apply the paper's stated channel-wise albedo scaling to align with ground truth before computing metrics. For NVS and normal estimation, compare directly to the held-out RGB images and normal maps. Report quality metrics together with training time, FPS, and iteration count so that improvements cannot be judged independently of efficiency.
+
+---
+
+# Reproduction Log
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: done
+- **Working time**: 45m | **GPU**: 0.2h
+- **Jobs**: 10 total (0 completed, 10 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 01:25] - none
+- Read the RTR-GS paper and identified the two-stage inverse-rendering pipeline: hybrid radiance-transfer/reflection-map training, baked occlusion, then joint hybrid/PBR optimization.
+- Cloned the official RTR-GS implementation, including CUDA rasterization submodules and nvdiffrast, into `method/RTR-GS`.
+- Prepared a reproducible TensoIR-Synthetic armadillo dataset path and cached the verified Zenodo archive in `data/downloads/tensoir`.
+- Added method, evaluation, download, and environment scripts for a first reduced-iteration end-to-end smoke job.
+- Cached TorchVision VGG16 and LPIPS VGG weights locally so compute jobs do not need internet during evaluation.
+- Validated the workspace structure and reference scoring schema with `python validate.py`.
+
+### [2026-06-12 01:35] - none
+- Fixed the first setup failure by changing local CUDA extension installs in `environment/setup.sh` from runtime `/home/user/...` paths to repository-relative paths.
+- Added an explicit `TORCH_CUDA_ARCH_LIST` for CUDA extension builds during setup.
+
+### [2026-06-12 01:45] - none
+- Fixed the second setup failure by disabling uv build isolation for vendored PyTorch/CUDA extensions whose `setup.py` imports `torch`.
+
+### [2026-06-12 01:55] - none
+- Fixed the third setup failure by moving CUDA compiler temporary output and cache paths to workspace-local `tmp/` directories.
+- Reduced extension build parallelism and CUDA architecture targets to make setup less likely to time out.
+
+### [2026-06-12 02:05] - none
+- Fixed the fourth setup failure in the vendored `gs-ir` CUDA extension by adding the missing fixed-width integer include.
+- Removed an invalid bare `-I` nvcc argument from `gs-ir` setup and forced single-worker extension builds for stability.
+
+### [2026-06-12 02:12] - none
+- Job `b198f5e2-3ab` passed environment setup and reached runtime, but failed before training during TensoIR extraction.
+- Fixed `data/prepare_tensoir.py` to handle root-level TensoIR scene archives and stale partial extraction directories.
+
+### [2026-06-12 02:17] - none
+- Job `a9725ba6-885` reached RTR-GS training initialization and failed at the first differentiable BRDF LUT texture lookup.
+- Replaced the failing nvdiffrast 2D LUT backend call with equivalent clamped bilinear PyTorch sampling of the same BRDF table.
+
+### [2026-06-12 02:25] - none
+- Job `6e86b875-70e` reached the same first RTR-GS training iteration and failed in PyTorch `grid_sample` during BRDF LUT lookup.
+- Replaced the LUT sampler with an explicit bilinear lookup from the same BRDF table and enabled synchronous CUDA errors for the next smoke job.
+
+### [2026-06-12 02:36] - none
+- Job `a08db51f-ff9` got past BRDF LUT sampling and failed immediately after the RTR-GS rasterizer returned, on the first read of `num_contrib`.
+- Added an `RTR_GS_DEBUG` method-script switch and enabled it in the smoke job so the vendored rasterizer performs internal CUDA synchronization and reports the exact failing kernel.
+
+### [2026-06-12 02:44] - none
+- Job `bf303b94-227` reran with RTR-GS rasterizer debug checks and localized the CUDA illegal memory access to the Gaussian duplication/binning kernel.
+- Added smoke-only controls for synthetic initialization size and training resolution; the next job regenerates a 20k-point initial cloud and trains at half resolution while preserving the official two-stage RTR-GS procedure.
+
+### [2026-06-12 02:49] - none
+- Job `a2911256-000` confirmed the same `duplicateWithKeys` rasterizer failure after reducing the smoke run to 20k initial points and half-resolution images.
+- Patched the vendored RTR-GS rasterizer to bound duplicate key/value writes by the allocated prefix-sum count and force-reinstall the extension in setup for the next job.
+
+### [2026-06-12 03:05] - none
+- Job `4c6fec6e-66c` got past the previous rasterizer illegal access and ran several stage-1 training iterations, with PSNR improving from about 9.3 to 18.8.
+- The job then failed with an impossible binning-buffer OOM; patched rasterizer preprocessing to skip non-finite/invalid Gaussian footprints, cap screen radii, and reject impossible duplicate counts before allocation.
+
+### [2026-06-12 03:09] - none
+- Job `a2c623f6-3c3` again reached several stage-1 RTR-GS training iterations and failed with the same impossible binning-buffer OOM.
+- The expected host-side sanity check did not trigger, so the next job forces the setup overlay to uninstall and rebuild the vendored RTR-GS rasterizer extension, then runs a smaller full-pipeline smoke test.
+
+### [2026-06-12 03:27] - none
+- Job `88ece203-a2a` confirmed the rasterizer source patch was rebuilt into the environment by tripping the new duplicate-count guard instead of attempting an impossible allocation.
+- Patched the rasterizer to reject far-off-screen projected centers before unsigned rectangle conversion and to validate tile rectangles before counting or emitting duplicates.
+
+### [2026-06-12 03:45] - none
+- Job `9693413a-26e` again reached several RTR-GS stage-1 optimization steps with PSNR rising from about 9.3 to 18.9, then failed at the duplicate-count invariant.
+- Added unsigned prefix-sum copying and detailed duplicate-count diagnostics to the vendored RTR-GS rasterizer so the next job can identify whether the bad value comes from footprint counting, prefix scanning, or memory overwrite.
+
+### [2026-06-12 03:49] - none
+- Reopened the workflow after the push-forward instruction superseded the previous system stop.
+- Added a rasterizer sanitizer that zeros impossible per-Gaussian tile counts before prefix-sum buffer sizing, while preserving the standard RTR-GS binning and rendering path for valid Gaussian footprints.
+
+</details>
+
 
 ---
 

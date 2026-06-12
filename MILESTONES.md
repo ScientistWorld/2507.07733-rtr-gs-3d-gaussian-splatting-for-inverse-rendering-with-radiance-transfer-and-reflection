@@ -83,4 +83,4 @@
 - Added a rasterizer sanitizer that zeros impossible per-Gaussian tile counts before prefix-sum buffer sizing, while preserving the standard RTR-GS binning and rendering path for valid Gaussian footprints.
 
 ## Stop Justification
-- Not stopped. The previous system stop was superseded by a push-forward instruction; current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.
+- Completed at milestone `none`.
