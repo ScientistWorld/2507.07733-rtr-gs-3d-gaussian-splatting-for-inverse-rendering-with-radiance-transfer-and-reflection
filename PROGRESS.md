@@ -11,7 +11,7 @@
 
 ## Results
 
-- No reproduced scores yet. Job `a08db51f-ff9` got past the BRDF LUT sampler but failed immediately after the RTR-GS Gaussian rasterizer returned, when Python first read `num_contrib`. The next job reruns the same reduced smoke test with RTR-GS's internal rasterizer CUDA checks enabled to identify the exact failing kernel.
+- No reproduced scores yet. Job `bf303b94-227` got past the BRDF LUT sampler and, with RTR-GS rasterizer debug checks enabled, localized the first-iteration CUDA illegal memory access to the rasterizer Gaussian duplication/binning kernel. The next job keeps the official two-stage pipeline but uses a smaller smoke-only image scale and synthetic initialization size to reduce binning pressure.
 
 ## Remaining
 
@@ -32,6 +32,7 @@
 - Job `a9725ba6-885` loaded TensoIR armadillo, initialized the Gaussian point cloud, built the runtime renderutils extension, and entered training, then failed at the first BRDF LUT call through `nvdiffrast.torch.texture` with CUDA error 700. `pbr/shade.py` now samples the same 2D BRDF LUT with clamped bilinear `torch.nn.functional.grid_sample` while leaving cube-map environment sampling and the RTR-GS training procedure unchanged.
 - Job `6e86b875-70e` failed at the same first-iteration BRDF LUT lookup after switching to `grid_sample`, indicating the remaining issue is in the CUDA sampler backend path rather than in dataset or setup. `pbr/shade.py` now uses an explicit differentiable bilinear lookup from the same BRDF table, and the next smoke job enables `CUDA_LAUNCH_BLOCKING=1` so any further illegal memory access is reported at the real failing operation.
 - Job `a08db51f-ff9` passed the explicit BRDF LUT lookup path and reached the RTR-GS rasterizer output, then failed on `num_contrib > 0`. The vendored rasterizer only synchronizes and checks CUDA kernel errors when `--debug` is passed, so `scripts/method.sh` now exposes `RTR_GS_DEBUG=1` and the next smoke job enables it.
+- Job `bf303b94-227` reran with rasterizer debug checks and failed inside `duplicateWithKeys` after preprocessing/scanning the initial Gaussian tiles. `scripts/method.sh` now exposes `RTR_GS_RESOLUTION`, and the synthetic dataset readers honor `RTR_GS_SYNTHETIC_INIT_POINTS`; the next smoke job regenerates the initial point cloud at 20k points and trains at half resolution while preserving the same RTR-GS stage-1, baking, stage-2, and evaluation sequence.
 
 ## Deviations from Paper
 
@@ -53,3 +54,4 @@
      the paper you implemented? If not, you replaced the method. -->
 
 - Scale for the first submitted job only: the smoke run uses 300 stage-1 iterations, 450 total stage-2 iterations, diffuse transfer starting at 100 iterations, and a 32^3 occlusion grid. The paper uses 30k stage-1 iterations, 40k total iterations, diffuse transfer after 3k iterations, and a 128^3 occlusion grid. This first job is only to establish `method_runs`; it is not claimed as `core_claim`.
+- Additional smoke-only scale controls after the rasterizer binning crash: the next test regenerates the synthetic initialization with 20k random points instead of the paper default 100k and loads images with `--resolution 2` instead of full resolution. These controls are disabled by default in `scripts/method.sh`; they are only used for the current runtime smoke test and do not replace the RTR-GS algorithm.

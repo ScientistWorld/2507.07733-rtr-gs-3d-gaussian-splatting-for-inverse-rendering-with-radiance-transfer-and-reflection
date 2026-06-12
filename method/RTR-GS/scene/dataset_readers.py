@@ -287,8 +287,9 @@ def readNerfSyntheticInfo(path, white_background, eval, extension=".png", debug=
 
     ply_path = os.path.join(path, "points3d.ply")
     if not os.path.exists(ply_path):
-        # Since this data set has no colmap data, we start with random points
-        num_pts = 100_000
+        # Since this data set has no colmap data, we start with random points.
+        # Keep the paper default unless a smoke job explicitly scales it down.
+        num_pts = max(1, int(os.environ.get("RTR_GS_SYNTHETIC_INIT_POINTS", "100000")))
         print(f"Generating random point cloud ({num_pts})...")
 
         # We create random points inside the bounds of the synthetic Blender scenes
@@ -498,8 +499,9 @@ def readStanfordORBInfo(path, white_background, eval, extension=".exr", benchmar
     if os.path.exists(ply_path):
         os.remove(ply_path)
         
-    # Since this data set has no colmap data, we start with random points
-    num_pts = 100_000
+    # Since this data set has no colmap data, we start with random points.
+    # Keep the paper default unless a smoke job explicitly scales it down.
+    num_pts = max(1, int(os.environ.get("RTR_GS_SYNTHETIC_INIT_POINTS", "100000")))
     print(f"Generating random point cloud ({num_pts})...")
 
     # We create random points inside the bounds of the synthetic Blender scenes
@@ -579,8 +581,9 @@ def readSynthetic4RelightInfo(path, white_background, eval, debug=False):
 
     ply_path = os.path.join(path, "points3d.ply")
     if not os.path.exists(ply_path):
-        # Since this data set has no colmap data, we start with random points
-        num_pts = 100_000
+        # Since this data set has no colmap data, we start with random points.
+        # Keep the paper default unless a smoke job explicitly scales it down.
+        num_pts = max(1, int(os.environ.get("RTR_GS_SYNTHETIC_INIT_POINTS", "100000")))
         print(f"Generating random point cloud ({num_pts})...")
 
         # We create random points inside the bounds of the synthetic Blender scenes

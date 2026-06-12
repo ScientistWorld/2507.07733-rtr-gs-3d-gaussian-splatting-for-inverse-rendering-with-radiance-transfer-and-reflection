@@ -54,5 +54,9 @@
 - Job `a08db51f-ff9` got past BRDF LUT sampling and failed immediately after the RTR-GS rasterizer returned, on the first read of `num_contrib`.
 - Added an `RTR_GS_DEBUG` method-script switch and enabled it in the smoke job so the vendored rasterizer performs internal CUDA synchronization and reports the exact failing kernel.
 
+### [2026-06-12 02:44] - none
+- Job `bf303b94-227` reran with RTR-GS rasterizer debug checks and localized the CUDA illegal memory access to the Gaussian duplication/binning kernel.
+- Added smoke-only controls for synthetic initialization size and training resolution; the next job regenerates a 20k-point initial cloud and trains at half resolution while preserving the official two-stage RTR-GS procedure.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.

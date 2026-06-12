@@ -22,10 +22,16 @@ RUN_RELIGHTING="${RUN_RELIGHTING:-0}"
 ENV_MAP_PATH="${ENV_MAP_PATH:-method/RTR-GS/env_maps/}"
 CLEAN_RUN_ROOT="${CLEAN_RUN_ROOT:-0}"
 RTR_GS_DEBUG="${RTR_GS_DEBUG:-0}"
+RTR_GS_RESOLUTION="${RTR_GS_RESOLUTION:-}"
 
 TRAIN_DEBUG_ARGS=()
 if [ "$RTR_GS_DEBUG" = "1" ]; then
   TRAIN_DEBUG_ARGS+=(--debug)
+fi
+
+RESOLUTION_ARGS=()
+if [ -n "$RTR_GS_RESOLUTION" ]; then
+  RESOLUTION_ARGS+=(--resolution "$RTR_GS_RESOLUTION")
 fi
 
 export TORCH_HOME="/home/user/data/downloads/torch"
@@ -37,6 +43,9 @@ python data/prepare_tensoir.py \
 
 if [ "$CLEAN_RUN_ROOT" = "1" ]; then
   rm -rf "$RUN_ROOT"
+fi
+if [ -n "${RTR_GS_SYNTHETIC_INIT_POINTS:-}" ]; then
+  rm -f "${SCENE_PATH}/points3d.ply"
 fi
 mkdir -p "$RUN_ROOT"
 cd method/RTR-GS
@@ -53,6 +62,7 @@ python train.py --eval \
   --skip_eval \
   -t render_ref \
   --compute_with_prt \
+  "${RESOLUTION_ARGS[@]}" \
   "${TRAIN_DEBUG_ARGS[@]}"
 
 python baking.py \
@@ -75,6 +85,7 @@ python train.py --eval \
   --ref_map \
   -t render_ref_pbr \
   --compute_with_prt \
+  "${RESOLUTION_ARGS[@]}" \
   "${TRAIN_DEBUG_ARGS[@]}"
 
 python render_and_eval.py \
@@ -86,6 +97,7 @@ python render_and_eval.py \
   --compute_with_prt \
   --metallic \
   -t render_ref_pbr \
+  "${RESOLUTION_ARGS[@]}" \
   --skip_save_image
 
 if [ "$RUN_RELIGHTING" = "1" ]; then
@@ -100,6 +112,7 @@ if [ "$RUN_RELIGHTING" = "1" ]; then
     --compute_with_prt \
     --metallic \
     -t render_ref_pbr \
+    "${RESOLUTION_ARGS[@]}" \
     --skip_save_image
 fi
 
