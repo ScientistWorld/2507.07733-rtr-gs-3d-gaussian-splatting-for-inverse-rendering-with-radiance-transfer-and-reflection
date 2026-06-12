@@ -17,7 +17,11 @@
 set -e
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-7.0;7.5;8.0;8.6;8.9}"
+mkdir -p "$REPO_ROOT/tmp/build_tmp" "$REPO_ROOT/tmp/cuda_cache"
+export TMPDIR="$REPO_ROOT/tmp/build_tmp"
+export CUDA_CACHE_PATH="$REPO_ROOT/tmp/cuda_cache"
+export MAX_JOBS="${MAX_JOBS:-1}"
+export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-8.0+PTX}"
 
 uv pip install --system \
   torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu121

@@ -30,5 +30,9 @@
 ### [2026-06-12 01:45] - none
 - Fixed the second setup failure by disabling uv build isolation for vendored PyTorch/CUDA extensions whose `setup.py` imports `torch`.
 
+### [2026-06-12 01:55] - none
+- Fixed the third setup failure by moving CUDA compiler temporary output and cache paths to workspace-local `tmp/` directories.
+- Reduced extension build parallelism and CUDA architecture targets to make setup less likely to time out.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.
