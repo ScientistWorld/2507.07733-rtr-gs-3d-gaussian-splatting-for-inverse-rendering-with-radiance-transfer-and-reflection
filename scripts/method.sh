@@ -20,6 +20,7 @@ DIFFUSE_ITERATION="${DIFFUSE_ITERATION:-3000}"
 OCCLUSION_RES="${OCCLUSION_RES:-128}"
 RUN_RELIGHTING="${RUN_RELIGHTING:-0}"
 ENV_MAP_PATH="${ENV_MAP_PATH:-method/RTR-GS/env_maps/}"
+CLEAN_RUN_ROOT="${CLEAN_RUN_ROOT:-0}"
 
 export TORCH_HOME="/home/user/data/downloads/torch"
 
@@ -28,6 +29,9 @@ python data/prepare_tensoir.py \
   --output-root "$DATA_ROOT" \
   --object "$OBJECT_NAME"
 
+if [ "$CLEAN_RUN_ROOT" = "1" ]; then
+  rm -rf "$RUN_ROOT"
+fi
 mkdir -p "$RUN_ROOT"
 cd method/RTR-GS
 

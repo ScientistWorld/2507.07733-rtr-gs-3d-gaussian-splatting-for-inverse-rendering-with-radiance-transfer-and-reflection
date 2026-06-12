@@ -22,5 +22,6 @@ STAGE2_ITERS=450 \
 DIFFUSE_ITERATION=100 \
 OCCLUSION_RES=32 \
 RUN_RELIGHTING=0 \
+CLEAN_RUN_ROOT=1 \
 RUN_ROOT=outputs/rtr_gs_smoke/tensoir/armadillo \
   bash scripts/method.sh

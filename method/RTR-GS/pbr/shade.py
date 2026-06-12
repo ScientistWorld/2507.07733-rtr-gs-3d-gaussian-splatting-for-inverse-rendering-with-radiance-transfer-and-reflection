@@ -119,6 +119,21 @@ def get_brdf_lut() -> torch.Tensor:
     return brdf_lut
 
 
+def sample_brdf_lut(brdf_lut: torch.Tensor, uv: torch.Tensor) -> torch.Tensor:
+    """Bilinear clamped lookup equivalent to nvdiffrast's 2D BRDF LUT sampling."""
+    if brdf_lut is None:
+        raise ValueError("brdf_lut is required for BRDF lookup")
+    tex = brdf_lut.permute(0, 3, 1, 2).contiguous()
+    grid = uv.clamp(0.0, 1.0).mul(2.0).sub(1.0)
+    return F.grid_sample(
+        tex,
+        grid,
+        mode="bilinear",
+        padding_mode="border",
+        align_corners=True,
+    ).permute(0, 2, 3, 1).contiguous()
+
+
 
 
 def GGX_specular(
@@ -179,12 +194,7 @@ def get_reflectance_color_forward(
 
     NoV = saturate_dot(normals, view_dirs)  # [1, H, W, 1]
     fg_uv = torch.cat((NoV, roughness), dim=-1)  # [1, H, W, 2]
-    fg_lookup = dr.texture(
-        brdf_lut,  # [1, 256, 256, 2]
-        fg_uv.contiguous(),  # [1, H, W, 2]
-        filter_mode="linear",
-        boundary_mode="clamp",
-    )  # [1, H, W, 2]
+    fg_lookup = sample_brdf_lut(brdf_lut, fg_uv)  # [1, H, W, 2]
 
     miplevel = light.get_mip(roughness)  # [1, H, W, 1]
     spec = dr.texture(
@@ -222,12 +232,7 @@ def get_reflectance_color(
 
     NoV = saturate_dot(normals, view_dirs)  # [1, H, W, 1]
     fg_uv = torch.cat((NoV, roughness), dim=-1)  # [1, H, W, 2]
-    fg_lookup = dr.texture(
-        brdf_lut,  # [1, 256, 256, 2]
-        fg_uv.contiguous(),  # [1, H, W, 2]
-        filter_mode="linear",
-        boundary_mode="clamp",
-    )  # [1, H, W, 2]
+    fg_lookup = sample_brdf_lut(brdf_lut, fg_uv)  # [1, H, W, 2]
 
     miplevel = light.get_mip(roughness)  # [1, H, W, 1]
     spec = dr.texture(
@@ -309,12 +314,7 @@ def pbr_shading(
     # specular
     NoV = saturate_dot(normals, view_dirs)  # [1, H, W, 1]
     fg_uv = torch.cat((NoV, roughness), dim=-1)  # [1, H, W, 2]
-    fg_lookup = dr.texture(
-        brdf_lut,  # [1, 256, 256, 2]
-        fg_uv.contiguous(),  # [1, H, W, 2]
-        filter_mode="linear",
-        boundary_mode="clamp",
-    )  # [1, H, W, 2]
+    fg_lookup = sample_brdf_lut(brdf_lut, fg_uv)  # [1, H, W, 2]
 
     # Roughness adjusted specular env lookup
     miplevel = light.get_mip(roughness)  # [1, H, W, 1]

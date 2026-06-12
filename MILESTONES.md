@@ -42,5 +42,9 @@
 - Job `b198f5e2-3ab` passed environment setup and reached runtime, but failed before training during TensoIR extraction.
 - Fixed `data/prepare_tensoir.py` to handle root-level TensoIR scene archives and stale partial extraction directories.
 
+### [2026-06-12 02:17] - none
+- Job `a9725ba6-885` reached RTR-GS training initialization and failed at the first differentiable BRDF LUT texture lookup.
+- Replaced the failing nvdiffrast 2D LUT backend call with equivalent clamped bilinear PyTorch sampling of the same BRDF table.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.

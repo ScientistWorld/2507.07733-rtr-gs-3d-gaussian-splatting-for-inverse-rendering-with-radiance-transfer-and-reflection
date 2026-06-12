@@ -11,7 +11,7 @@
 
 ## Results
 
-- No reproduced scores yet. The first compute job reached runtime after environment setup but failed in data preparation before training; the next job retries the same reduced-iteration smoke test after fixing the archive layout handling.
+- No reproduced scores yet. The latest compute job reached the first RTR-GS training iteration, then failed in a backend BRDF LUT texture lookup before completing any optimization step. The next job retries the same reduced-iteration smoke test with an equivalent PyTorch BRDF LUT sampler.
 
 ## Remaining
 
@@ -29,6 +29,7 @@
 - Third environment setup attempt reached `nvcc`, then failed because CUDA tried to write temporary files under an unavailable `/home/user/storage/.../tmp` path. Setup now forces `TMPDIR` and `CUDA_CACHE_PATH` into ignored workspace-local `tmp/` directories, sets `MAX_JOBS=1`, and builds a compact `8.0+PTX` CUDA arch target to reduce setup pressure.
 - Fourth environment setup attempt reached the `gs-ir` CUDA extension, then failed because the vendored source used fixed-width integer aliases without including `<cstdint>` under the current CUDA/PyTorch toolchain. The header now includes `<cstdint>`, the stray bare `-I` nvcc argument was removed, and setup now unconditionally builds local extensions with one worker.
 - Job `b198f5e2-3ab` passed environment setup and started runtime, then failed because the TensoIR armadillo archive extracts the valid scene at the archive root instead of inside an `armadillo/` wrapper directory. `data/prepare_tensoir.py` now accepts root-level scene metadata and clears stale partial extracts before retrying.
+- Job `a9725ba6-885` loaded TensoIR armadillo, initialized the Gaussian point cloud, built the runtime renderutils extension, and entered training, then failed at the first BRDF LUT call through `nvdiffrast.torch.texture` with CUDA error 700. `pbr/shade.py` now samples the same 2D BRDF LUT with clamped bilinear `torch.nn.functional.grid_sample` while leaving cube-map environment sampling and the RTR-GS training procedure unchanged.
 
 ## Deviations from Paper
 
