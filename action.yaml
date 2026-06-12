@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry RTR-GS armadillo smoke test with half-resolution images and a 20k-point synthetic initialization to reduce rasterizer binning pressure while preserving the official two-stage method."
+notes: "Run RTR-GS armadillo smoke test with the patched guarded duplicateWithKeys rasterizer extension, force-reinstalled during setup, to get past the first-iteration binning crash."
