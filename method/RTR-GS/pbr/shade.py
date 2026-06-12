@@ -123,15 +123,30 @@ def sample_brdf_lut(brdf_lut: torch.Tensor, uv: torch.Tensor) -> torch.Tensor:
     """Bilinear clamped lookup equivalent to nvdiffrast's 2D BRDF LUT sampling."""
     if brdf_lut is None:
         raise ValueError("brdf_lut is required for BRDF lookup")
-    tex = brdf_lut.permute(0, 3, 1, 2).contiguous()
-    grid = uv.clamp(0.0, 1.0).mul(2.0).sub(1.0)
-    return F.grid_sample(
-        tex,
-        grid,
-        mode="bilinear",
-        padding_mode="border",
-        align_corners=True,
-    ).permute(0, 2, 3, 1).contiguous()
+    if brdf_lut.shape[0] != 1:
+        raise ValueError("BRDF LUT lookup expects a single shared lookup table")
+
+    # Avoid nvdiffrast/grid_sample 2D texture kernels on the cluster while
+    # preserving the same clamped bilinear BRDF LUT lookup.
+    lut = brdf_lut[0]
+    tex_h, tex_w = lut.shape[:2]
+    uv = uv.clamp(0.0, 1.0)
+    x = uv[..., 0] * (tex_w - 1)
+    y = uv[..., 1] * (tex_h - 1)
+    x0 = torch.floor(x).long()
+    y0 = torch.floor(y).long()
+    x1 = torch.clamp(x0 + 1, max=tex_w - 1)
+    y1 = torch.clamp(y0 + 1, max=tex_h - 1)
+
+    wx = (x - x0.to(dtype=x.dtype)).unsqueeze(-1)
+    wy = (y - y0.to(dtype=y.dtype)).unsqueeze(-1)
+    c00 = lut[y0, x0]
+    c10 = lut[y0, x1]
+    c01 = lut[y1, x0]
+    c11 = lut[y1, x1]
+    c0 = c00 * (1.0 - wx) + c10 * wx
+    c1 = c01 * (1.0 - wx) + c11 * wx
+    return (c0 * (1.0 - wy) + c1 * wy).contiguous()
 
 
 

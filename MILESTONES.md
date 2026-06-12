@@ -46,5 +46,9 @@
 - Job `a9725ba6-885` reached RTR-GS training initialization and failed at the first differentiable BRDF LUT texture lookup.
 - Replaced the failing nvdiffrast 2D LUT backend call with equivalent clamped bilinear PyTorch sampling of the same BRDF table.
 
+### [2026-06-12 02:25] - none
+- Job `6e86b875-70e` reached the same first RTR-GS training iteration and failed in PyTorch `grid_sample` during BRDF LUT lookup.
+- Replaced the LUT sampler with an explicit bilinear lookup from the same BRDF table and enabled synchronous CUDA errors for the next smoke job.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.

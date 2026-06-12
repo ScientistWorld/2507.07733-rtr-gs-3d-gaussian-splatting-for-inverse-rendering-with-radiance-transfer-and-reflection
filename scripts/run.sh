@@ -13,6 +13,10 @@ set -euo pipefail
 
 cd /home/user
 
+# Debug only: keep CUDA errors synchronous during this smoke job so any
+# remaining backend failure points at the actual operation.
+export CUDA_LAUNCH_BLOCKING=1
+
 # Reduced-iteration RTR-GS smoke test. This still executes the paper's
 # official two-stage procedure: hybrid rendering, occlusion baking, and
 # PBR decomposition, but is intentionally too short for a core-claim score.
