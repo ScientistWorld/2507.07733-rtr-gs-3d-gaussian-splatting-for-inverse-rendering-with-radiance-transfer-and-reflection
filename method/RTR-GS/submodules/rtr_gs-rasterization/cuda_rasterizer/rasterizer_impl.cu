@@ -585,7 +585,7 @@ void CudaRasterizer::Rasterizer::backward(
 		block,
 		imgState.ranges,
 		binningState.point_list,
-		S, width, height,
+		P, S, width, height,
 		background,
 		geomState.means2D,
 		geomState.depths,

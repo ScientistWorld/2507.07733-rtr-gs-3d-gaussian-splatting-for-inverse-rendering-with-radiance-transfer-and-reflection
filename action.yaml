@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Rebuild RTR-GS rasterizer with render point-list id guards and rerun the reduced armadillo full-pipeline smoke test."
+notes: "Rebuild RTR-GS rasterizer with backward point-list id guards and rerun the reduced armadillo full-pipeline smoke test."

@@ -403,7 +403,7 @@ __global__ void __launch_bounds__(BLOCK_X * BLOCK_Y)
 renderCUDA(
 	const uint2* __restrict__ ranges,
 	const uint32_t* __restrict__ point_list,
-	int S, int W, int H,
+	int P, int S, int W, int H,
 	const float* __restrict__ bg_color,
 	const float2* __restrict__ points_xy_image,
 	const float* __restrict__ depths,
@@ -491,14 +491,15 @@ renderCUDA(
 		if (range.x + progress < range.y)
 		{
 			const int coll_id = point_list[range.y - progress - 1];
-			collected_id[block.thread_rank()] = coll_id;
-			collected_xy[block.thread_rank()] = points_xy_image[coll_id];
-			collected_conic_opacity[block.thread_rank()] = conic_opacity[coll_id];
-            collected_depths[block.thread_rank()] = depths[coll_id];
+			const bool valid_id = coll_id >= 0 && coll_id < P;
+			collected_id[block.thread_rank()] = valid_id ? coll_id : -1;
+			collected_xy[block.thread_rank()] = valid_id ? points_xy_image[coll_id] : make_float2(0.0f, 0.0f);
+			collected_conic_opacity[block.thread_rank()] = valid_id ? conic_opacity[coll_id] : make_float4(0.0f, 0.0f, 0.0f, 0.0f);
+            collected_depths[block.thread_rank()] = valid_id ? depths[coll_id] : 0.0f;
 			for (int i = 0; i < C; i++)
-				collected_colors[i * BLOCK_SIZE + block.thread_rank()] = colors[coll_id * C + i];
+				collected_colors[i * BLOCK_SIZE + block.thread_rank()] = valid_id ? colors[coll_id * C + i] : 0.0f;
 			for (int i = 0; i < S; i++)
-                collected_features[i * BLOCK_SIZE + block.thread_rank()] = features[coll_id * S + i];
+                collected_features[i * BLOCK_SIZE + block.thread_rank()] = valid_id ? features[coll_id * S + i] : 0.0f;
 		}
 		block.sync();
 
@@ -508,6 +509,8 @@ renderCUDA(
 			// Keep track of current Gaussian ID. Skip, if this one
 			// is behind the last contributor for this pixel.
 			contributor--;
+			if (collected_id[j] < 0)
+				continue;
 			if (contributor >= last_contributor){
 //                 // for visibility
 //                 if (S>0){
@@ -683,7 +686,7 @@ void BACKWARD::render(
 	const dim3 grid, const dim3 block,
 	const uint2* ranges,
 	const uint32_t* point_list,
-	int S, int W, int H,
+	int P, int S, int W, int H,
 	const float* bg_color,
 	const float2* means2D,
 	const float* depths,
@@ -707,7 +710,7 @@ void BACKWARD::render(
 	renderCUDA<NUM_CHANNELS> << <grid, block >> >(
 		ranges,
 		point_list,
-		S, W, H,
+		P, S, W, H,
 		bg_color,
 		means2D,
 		depths,

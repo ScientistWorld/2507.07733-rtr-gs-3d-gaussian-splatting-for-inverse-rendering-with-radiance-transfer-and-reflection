@@ -38,4 +38,9 @@
 - The run then failed inside the forward render kernel, likely from an invalid sorted Gaussian id reaching a Gaussian-array read or weight atomic.
 - Patched the render kernel to bounds-check point-list ids against `P`; preparing another rebuilt smoke submission.
 
+### [2026-06-12 05:03] - none
+- Job `07361757-931` moved past the guarded forward render path and failed at the first synchronized check after `BACKWARD::render`.
+- Patched the backward render kernel to receive `P` and skip malformed sorted Gaussian ids before per-Gaussian buffer reads and gradient atomics.
+- Preparing another rebuilt smoke submission; milestone remains `none` until `scripts/method.sh` completes end-to-end.
+
 ## Stop Justification
