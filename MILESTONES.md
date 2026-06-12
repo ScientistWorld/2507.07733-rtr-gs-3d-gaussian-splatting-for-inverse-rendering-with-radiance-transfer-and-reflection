@@ -23,4 +23,9 @@
 - Fixed score aggregation so reproduced TensoIR metrics use the paper's `reference.json` experiment and method keys.
 - Preparing to submit the reduced full-pipeline smoke job again; milestone stays `none` until the method completes end-to-end.
 
+### [2026-06-12 04:12] - none
+- Job `8e3e80b9-187` reached RTR-GS GPU training, then failed in the rasterizer after CUB produced a corrupt prefix-sum offset over otherwise valid tile counts.
+- Patched the vendored RTR-GS rasterizer to recompute that same prefix sum on the host only when the source tile counts are valid and bounded.
+- Preparing a rebuilt CUDA-extension smoke submission; milestone stays `none` until the full method script completes.
+
 ## Stop Justification

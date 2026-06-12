@@ -15,6 +15,7 @@
 #include <sstream>
 #include <algorithm>
 #include <numeric>
+#include <vector>
 #include <cuda.h>
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
@@ -359,18 +360,41 @@ int CudaRasterizer::Rasterizer::forward(
 				first_bad_offset = i;
 		}
 
-		std::ostringstream oss;
-		oss << "Invalid rasterizer duplicate count from preprocessing"
-			<< ": num_rendered=" << num_rendered_size
-			<< ", max_rendered=" << max_rendered
-			<< ", P=" << P
-			<< ", tile_grid=(" << tile_grid.x << "," << tile_grid.y << ")"
-			<< ", touched_sum=" << touched_sum
-			<< ", touched_max=" << touched_max
-			<< ", first_bad_touched=" << first_bad_touched
-			<< ", offset_max=" << offset_max
-			<< ", first_bad_offset=" << first_bad_offset;
-		throw std::runtime_error(oss.str());
+		if (first_bad_touched < 0 && touched_sum <= max_rendered)
+		{
+			uint64_t running = 0;
+			for (int i = 0; i < P; ++i)
+			{
+				running += static_cast<uint64_t>(touched[i]);
+				offsets[i] = static_cast<uint32_t>(running);
+			}
+			CHECK_CUDA(cudaMemcpy(geomState.point_offsets, offsets.data(), P * sizeof(uint32_t), cudaMemcpyHostToDevice), debug);
+			num_rendered_size = static_cast<size_t>(running);
+			std::cerr << "Recovered rasterizer prefix scan on host"
+				<< ": original_num_rendered=" << num_rendered_u32
+				<< ", repaired_num_rendered=" << num_rendered_size
+				<< ", P=" << P
+				<< ", tile_grid=(" << tile_grid.x << "," << tile_grid.y << ")"
+				<< ", touched_max=" << touched_max
+				<< ", corrupt_offset_max=" << offset_max
+				<< ", first_bad_offset=" << first_bad_offset
+				<< std::endl;
+		}
+		else
+		{
+			std::ostringstream oss;
+			oss << "Invalid rasterizer duplicate count from preprocessing"
+				<< ": num_rendered=" << num_rendered_size
+				<< ", max_rendered=" << max_rendered
+				<< ", P=" << P
+				<< ", tile_grid=(" << tile_grid.x << "," << tile_grid.y << ")"
+				<< ", touched_sum=" << touched_sum
+				<< ", touched_max=" << touched_max
+				<< ", first_bad_touched=" << first_bad_touched
+				<< ", offset_max=" << offset_max
+				<< ", first_bad_offset=" << first_bad_offset;
+			throw std::runtime_error(oss.str());
+		}
 	}
 	int num_rendered = static_cast<int>(num_rendered_size);
 
