@@ -27,6 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: done
+action: submit
+gpus: 1
+test: true
 milestone: none
-notes: "Stopped by system after 10 consecutive failed jobs; RTR-GS reached stage-1 optimization but never completed end-to-end, so no reproduction milestone above none is claimed."
+notes: "Rebuild RTR-GS rasterizer with tile-count sanitizer and rerun the reduced armadillo full-pipeline smoke test."

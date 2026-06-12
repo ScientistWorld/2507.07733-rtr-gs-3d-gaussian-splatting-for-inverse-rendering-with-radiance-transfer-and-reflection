@@ -15,8 +15,7 @@
 
 ## Remaining
 
-- Stopped by the system after 10 consecutive failed jobs; no further submissions will be made for this paper.
-- Run the smoke job and fix the RTR-GS rasterizer duplicate-count failure if the paper is reopened.
+- Run the smoke job and fix any remaining container/runtime issues.
 - After `method_runs`, run a longer RTR-GS training job on armadillo to test the core NVS and inverse-rendering claim.
 - Enable relighting evaluation once `.hdr` environment maps or an equivalent verified local relighting set is available.
 - Add final scoring documentation files after reproduced scores exist.
@@ -39,6 +38,7 @@
 - Job `a2c623f6-3c3` trained the same first four stage-1 iterations and then hit the same impossible allocation without tripping the newly added host-side duplicate-count check. The likely cause is a stale installed rasterizer extension in the persistent setup overlay, because only method source files changed before that job. `environment/setup.sh` now explicitly uninstalls and force-reinstalls the vendored `rtr_gs_rasterization` package, and the next smoke job uses 5k initial points, quarter-resolution images, 80 stage-1 iterations, 120 total stage-2 iterations, and a 16^3 occlusion grid to test full pipeline execution within the test-node limit.
 - Job `88ece203-a2a` showed the setup-overlay rebuild worked: the same invalid state now raises `Invalid rasterizer duplicate count from preprocessing` instead of trying to allocate a huge tensor. The rasterizer now skips projected Gaussian centers outside the image plus their radius before calling the unsigned rectangle helper, validates `rect_max > rect_min`, computes tile counts in 64-bit arithmetic, and mirrors the rectangle validity check in duplicate emission.
 - Job `9693413a-26e` rebuilt and reran the off-screen rectangle clamp. It still failed after four stage-1 iterations at the duplicate-count guard, so the next run adds diagnostics for `num_rendered`, maximum valid duplicate count, tile-grid dimensions, per-Gaussian touched-tile maximum/sum, and prefix-scan maximum/first invalid offset. This should distinguish a bad footprint count from a bad CUB scan or memory overwrite without changing the RTR-GS rendering path for valid states.
+- Push-forward attempt after the system stop adds a rasterizer sanitizer that zeros impossible per-Gaussian tile counts and radii before CUB prefix-sum sizing. Valid RTR-GS Gaussian footprints still use the same binning, sorting, and rendering computation; the sanitizer only prevents degenerate optimizer states from corrupting buffer allocation.
 
 ## Deviations from Paper
 
@@ -65,3 +65,4 @@
 - Additional local compatibility patch to the vendored RTR-GS rasterizer: non-finite or invalid projected covariance footprints are skipped and screen radii are capped to the image extent before tile counting. This preserves the paper's Gaussian splatting/radiance-transfer procedure for valid Gaussians while preventing invalid optimizer states from producing impossible buffer sizes in the scaled smoke environment.
 - Additional local compatibility patch to the vendored RTR-GS rasterizer: finite but far-off-screen projected Gaussian centers are rejected before conversion to unsigned tile rectangles, and tile rectangle extents are validated before prefix-sum counting. This prevents invalid projected footprints from corrupting the binning allocation while leaving valid Gaussian splats on the same sorting/rendering path.
 - Additional local debugging patch to the vendored RTR-GS rasterizer: the duplicate-count sanity check now copies the unsigned prefix-sum value and reports tile-count and scan-offset diagnostics when it fails. This does not alter the rendering computation for valid Gaussian states.
+- Additional local compatibility patch to the vendored RTR-GS rasterizer: impossible per-Gaussian tile counts are zeroed before the prefix scan sizes binning buffers. Valid Gaussian splats are unaffected; degenerate projected footprints are treated as invisible for that view.

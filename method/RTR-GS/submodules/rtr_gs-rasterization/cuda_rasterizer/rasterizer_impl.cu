@@ -116,6 +116,35 @@ __global__ void duplicateWithKeys(
 	}
 }
 
+// Optimizer steps can occasionally create a degenerate projected footprint in
+// the reduced smoke setting. The valid range for a Gaussian is at most every
+// tile in the current image; anything outside that range is not a meaningful
+// splat and must be removed before the prefix sum sizes binning buffers.
+__global__ void sanitizeTileCounts(
+	int P,
+	uint32_t* tiles_touched,
+	int* radii,
+	dim3 grid)
+{
+	auto idx = cg::this_grid().thread_rank();
+	if (idx >= P)
+		return;
+
+	const uint32_t max_touched = grid.x * grid.y;
+	if (radii[idx] <= 0 || tiles_touched[idx] == 0)
+	{
+		radii[idx] = 0;
+		tiles_touched[idx] = 0;
+		return;
+	}
+
+	if (tiles_touched[idx] > max_touched)
+	{
+		radii[idx] = 0;
+		tiles_touched[idx] = 0;
+	}
+}
+
 // Check keys to see if it is at the start/end of one tile's range in 
 // the full sorted list. If yes, write start/end of this tile. 
 // Run once per instanced (duplicated) Gaussian ID.
@@ -287,6 +316,13 @@ int CudaRasterizer::Rasterizer::forward(
 		geomState.tiles_touched,
 		prefiltered
 	), debug)
+
+	sanitizeTileCounts << <(P + 255) / 256, 256 >> > (
+		P,
+		geomState.tiles_touched,
+		radii,
+		tile_grid)
+	CHECK_CUDA(, debug)
 
 	// Compute prefix sum over full list of touched tile counts by Gaussians
 	// E.g., [2, 3, 0, 2, 1] -> [2, 5, 5, 7, 8]

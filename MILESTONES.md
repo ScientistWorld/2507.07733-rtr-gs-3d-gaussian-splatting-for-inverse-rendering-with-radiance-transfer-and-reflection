@@ -78,5 +78,9 @@
 - Job `9693413a-26e` again reached several RTR-GS stage-1 optimization steps with PSNR rising from about 9.3 to 18.9, then failed at the duplicate-count invariant.
 - Added unsigned prefix-sum copying and detailed duplicate-count diagnostics to the vendored RTR-GS rasterizer so the next job can identify whether the bad value comes from footprint counting, prefix scanning, or memory overwrite.
 
+### [2026-06-12 03:49] - none
+- Reopened the workflow after the push-forward instruction superseded the previous system stop.
+- Added a rasterizer sanitizer that zeros impossible per-Gaussian tile counts before prefix-sum buffer sizing, while preserving the standard RTR-GS binning and rendering path for valid Gaussian footprints.
+
 ## Stop Justification
-- Stopped by the system after 10 consecutive failed jobs. The official RTR-GS code reached stage-1 optimization on the TensoIR armadillo smoke run, but it never completed the method script end to end; no milestone above `none` is claimed.
+- Not stopped. The previous system stop was superseded by a push-forward instruction; current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.
