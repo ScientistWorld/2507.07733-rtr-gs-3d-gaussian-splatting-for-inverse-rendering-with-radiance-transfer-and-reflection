@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Smoke test official RTR-GS two-stage pipeline on TensoIR armadillo with reduced iterations; verifies container, CUDA extensions, data prep, train-bake-eval, and score writing."
+notes: "Retry reduced RTR-GS armadillo smoke test after replacing BRDF LUT sampling with explicit bilinear lookup; CUDA errors are synchronous for diagnosis."
