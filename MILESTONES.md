@@ -66,5 +66,9 @@
 - Job `4c6fec6e-66c` got past the previous rasterizer illegal access and ran several stage-1 training iterations, with PSNR improving from about 9.3 to 18.8.
 - The job then failed with an impossible binning-buffer OOM; patched rasterizer preprocessing to skip non-finite/invalid Gaussian footprints, cap screen radii, and reject impossible duplicate counts before allocation.
 
+### [2026-06-12 03:09] - none
+- Job `a2c623f6-3c3` again reached several stage-1 RTR-GS training iterations and failed with the same impossible binning-buffer OOM.
+- The expected host-side sanity check did not trigger, so the next job forces the setup overlay to uninstall and rebuild the vendored RTR-GS rasterizer extension, then runs a smaller full-pipeline smoke test.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.

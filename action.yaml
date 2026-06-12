@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry RTR-GS armadillo smoke test after rasterizer preprocessing sanitation for non-finite footprints and impossible duplicate counts; setup force-reinstalls the patched extension."
+notes: "Force setup overlay to uninstall/rebuild the patched RTR-GS rasterizer extension, then run a smaller full-pipeline armadillo smoke test."
