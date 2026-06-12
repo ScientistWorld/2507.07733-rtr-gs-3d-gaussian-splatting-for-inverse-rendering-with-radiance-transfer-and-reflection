@@ -74,5 +74,9 @@
 - Job `88ece203-a2a` confirmed the rasterizer source patch was rebuilt into the environment by tripping the new duplicate-count guard instead of attempting an impossible allocation.
 - Patched the rasterizer to reject far-off-screen projected centers before unsigned rectangle conversion and to validate tile rectangles before counting or emitting duplicates.
 
+### [2026-06-12 03:45] - none
+- Job `9693413a-26e` again reached several RTR-GS stage-1 optimization steps with PSNR rising from about 9.3 to 18.9, then failed at the duplicate-count invariant.
+- Added unsigned prefix-sum copying and detailed duplicate-count diagnostics to the vendored RTR-GS rasterizer so the next job can identify whether the bad value comes from footprint counting, prefix scanning, or memory overwrite.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.

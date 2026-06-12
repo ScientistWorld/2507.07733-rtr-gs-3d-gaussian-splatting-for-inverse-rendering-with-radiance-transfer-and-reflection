@@ -12,6 +12,7 @@
 #include "rasterizer_impl.h"
 #include <iostream>
 #include <fstream>
+#include <sstream>
 #include <algorithm>
 #include <numeric>
 #include <cuda.h>
@@ -291,14 +292,51 @@ int CudaRasterizer::Rasterizer::forward(
 	// E.g., [2, 3, 0, 2, 1] -> [2, 5, 5, 7, 8]
 	CHECK_CUDA(cub::DeviceScan::InclusiveSum(geomState.scanning_space, geomState.scan_size, geomState.tiles_touched, geomState.point_offsets, P), debug)
 
-	// Retrieve total number of Gaussian instances to launch and resize aux buffers
-	int num_rendered;
-	CHECK_CUDA(cudaMemcpy(&num_rendered, geomState.point_offsets + P - 1, sizeof(int), cudaMemcpyDeviceToHost), debug);
+	// Retrieve total number of Gaussian instances to launch and resize aux buffers.
+	// point_offsets is uint32_t; copy it as unsigned so corrupt prefix sums report
+	// accurately instead of wrapping through a signed int.
+	uint32_t num_rendered_u32 = 0;
+	CHECK_CUDA(cudaMemcpy(&num_rendered_u32, geomState.point_offsets + P - 1, sizeof(uint32_t), cudaMemcpyDeviceToHost), debug);
+	size_t num_rendered_size = static_cast<size_t>(num_rendered_u32);
 	size_t max_rendered = static_cast<size_t>(P) * static_cast<size_t>(tile_grid.x) * static_cast<size_t>(tile_grid.y);
-	if (num_rendered < 0 || static_cast<size_t>(num_rendered) > max_rendered)
+	if (num_rendered_size > max_rendered)
 	{
-		throw std::runtime_error("Invalid rasterizer duplicate count from preprocessing");
+		std::vector<uint32_t> touched(P);
+		std::vector<uint32_t> offsets(P);
+		CHECK_CUDA(cudaMemcpy(touched.data(), geomState.tiles_touched, P * sizeof(uint32_t), cudaMemcpyDeviceToHost), debug);
+		CHECK_CUDA(cudaMemcpy(offsets.data(), geomState.point_offsets, P * sizeof(uint32_t), cudaMemcpyDeviceToHost), debug);
+
+		const uint64_t max_touched = static_cast<uint64_t>(tile_grid.x) * static_cast<uint64_t>(tile_grid.y);
+		uint64_t touched_sum = 0;
+		uint32_t touched_max = 0;
+		uint32_t offset_max = 0;
+		int first_bad_touched = -1;
+		int first_bad_offset = -1;
+		for (int i = 0; i < P; ++i)
+		{
+			touched_sum += static_cast<uint64_t>(touched[i]);
+			touched_max = std::max(touched_max, touched[i]);
+			offset_max = std::max(offset_max, offsets[i]);
+			if (first_bad_touched < 0 && static_cast<uint64_t>(touched[i]) > max_touched)
+				first_bad_touched = i;
+			if (first_bad_offset < 0 && static_cast<size_t>(offsets[i]) > max_rendered)
+				first_bad_offset = i;
+		}
+
+		std::ostringstream oss;
+		oss << "Invalid rasterizer duplicate count from preprocessing"
+			<< ": num_rendered=" << num_rendered_size
+			<< ", max_rendered=" << max_rendered
+			<< ", P=" << P
+			<< ", tile_grid=(" << tile_grid.x << "," << tile_grid.y << ")"
+			<< ", touched_sum=" << touched_sum
+			<< ", touched_max=" << touched_max
+			<< ", first_bad_touched=" << first_bad_touched
+			<< ", offset_max=" << offset_max
+			<< ", first_bad_offset=" << first_bad_offset;
+		throw std::runtime_error(oss.str());
 	}
+	int num_rendered = static_cast<int>(num_rendered_size);
 
 	size_t binning_chunk_size = required<BinningState>(num_rendered);
 	char* binning_chunkptr = binningBuffer(binning_chunk_size);
