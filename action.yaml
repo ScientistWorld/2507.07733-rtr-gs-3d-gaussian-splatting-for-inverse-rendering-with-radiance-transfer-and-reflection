@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Run RTR-GS armadillo smoke test with the patched guarded duplicateWithKeys rasterizer extension, force-reinstalled during setup, to get past the first-iteration binning crash."
+notes: "Retry RTR-GS armadillo smoke test after rasterizer preprocessing sanitation for non-finite footprints and impossible duplicate counts; setup force-reinstalls the patched extension."
