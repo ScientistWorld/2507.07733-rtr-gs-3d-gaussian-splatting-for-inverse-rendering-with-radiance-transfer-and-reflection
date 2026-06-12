@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Rebuild RTR-GS rasterizer with prefix-scan recovery and rerun the reduced armadillo full-pipeline smoke test."
+notes: "Rebuild RTR-GS rasterizer with duplicate-key sentinels and rerun the reduced armadillo full-pipeline smoke test."

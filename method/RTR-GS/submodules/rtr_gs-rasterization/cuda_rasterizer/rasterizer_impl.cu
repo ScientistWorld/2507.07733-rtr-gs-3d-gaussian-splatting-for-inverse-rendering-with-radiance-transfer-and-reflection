@@ -117,6 +117,23 @@ __global__ void duplicateWithKeys(
 	}
 }
 
+__global__ void initializeDuplicateKeys(
+	int L,
+	uint64_t* gaussian_keys_unsorted,
+	uint32_t* gaussian_values_unsorted,
+	uint32_t invalid_tile)
+{
+	auto idx = cg::this_grid().thread_rank();
+	if (idx >= L)
+		return;
+
+	uint64_t key = invalid_tile;
+	key <<= 32;
+	key |= 0xffffffffu;
+	gaussian_keys_unsorted[idx] = key;
+	gaussian_values_unsorted[idx] = 0;
+}
+
 // Optimizer steps can occasionally create a degenerate projected footprint in
 // the reduced smoke setting. The valid range for a Gaussian is at most every
 // tile in the current image; anything outside that range is not a meaningful
@@ -149,7 +166,7 @@ __global__ void sanitizeTileCounts(
 // Check keys to see if it is at the start/end of one tile's range in 
 // the full sorted list. If yes, write start/end of this tile. 
 // Run once per instanced (duplicated) Gaussian ID.
-__global__ void identifyTileRanges(int L, uint64_t* point_list_keys, uint2* ranges)
+__global__ void identifyTileRanges(int L, uint64_t* point_list_keys, uint2* ranges, uint32_t num_tiles)
 {
 	auto idx = cg::this_grid().thread_rank();
 	if (idx >= L)
@@ -158,17 +175,25 @@ __global__ void identifyTileRanges(int L, uint64_t* point_list_keys, uint2* rang
 	// Read tile ID from key. Update start/end of tile range if at limit.
 	uint64_t key = point_list_keys[idx];
 	uint32_t currtile = key >> 32;
-	if (idx == 0)
-		ranges[currtile].x = 0;
-	else
+	uint32_t prevtile = num_tiles;
+	if (idx > 0)
+		prevtile = point_list_keys[idx - 1] >> 32;
+
+	if (currtile >= num_tiles)
 	{
-		uint32_t prevtile = point_list_keys[idx - 1] >> 32;
-		if (currtile != prevtile)
-		{
+		if (prevtile < num_tiles)
 			ranges[prevtile].y = idx;
-			ranges[currtile].x = idx;
-		}
+		return;
 	}
+
+	if (idx == 0 || prevtile >= num_tiles)
+		ranges[currtile].x = idx;
+	else if (currtile != prevtile)
+	{
+		ranges[prevtile].y = idx;
+		ranges[currtile].x = idx;
+	}
+
 	if (idx == L - 1)
 		ranges[currtile].y = L;
 }
@@ -402,6 +427,14 @@ int CudaRasterizer::Rasterizer::forward(
 	char* binning_chunkptr = binningBuffer(binning_chunk_size);
 	BinningState binningState = BinningState::fromChunk(binning_chunkptr, num_rendered);
 
+	if (num_rendered > 0)
+		initializeDuplicateKeys << <(num_rendered + 255) / 256, 256 >> > (
+			num_rendered,
+			binningState.point_list_keys_unsorted,
+			binningState.point_list_unsorted,
+			tile_grid.x * tile_grid.y);
+	CHECK_CUDA(, debug)
+
 	// For each instance to be rendered, produce adequate [ tile | depth ] key 
 	// and corresponding dublicated Gaussian indices to be sorted
 	duplicateWithKeys << <(P + 255) / 256, 256 >> > (
@@ -433,7 +466,8 @@ int CudaRasterizer::Rasterizer::forward(
 		identifyTileRanges << <(num_rendered + 255) / 256, 256 >> > (
 			num_rendered,
 			binningState.point_list_keys,
-			imgState.ranges);
+			imgState.ranges,
+			tile_grid.x * tile_grid.y);
 	CHECK_CUDA(, debug)
 
 	// Let each tile blend its range of Gaussians independently in parallel

@@ -28,4 +28,9 @@
 - Patched the vendored RTR-GS rasterizer to recompute that same prefix sum on the host only when the source tile counts are valid and bounded.
 - Preparing a rebuilt CUDA-extension smoke submission; milestone stays `none` until the full method script completes.
 
+### [2026-06-12 04:26] - none
+- Job `96fda9c1-1f3` confirmed the prefix-sum recovery works during training and advanced stage-1 to about iteration 19/80 with PSNR around 21-22.
+- The run then failed in tile-range identification after sorted duplicate keys included an out-of-range tile id.
+- Patched duplicate-key initialization and tile-range bounds checks; preparing another rebuilt smoke submission.
+
 ## Stop Justification
