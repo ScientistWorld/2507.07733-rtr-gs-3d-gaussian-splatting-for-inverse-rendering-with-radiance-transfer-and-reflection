@@ -20,11 +20,29 @@
 #
 # Called from run.sh after training, or independently.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+RUN_ROOT="${1:-outputs/rtr_gs/tensoir/armadillo}"
+METHOD_NAME="${2:-rtr_gs_reproduction}"
+OBJECT_NAME="${3:-armadillo}"
+STAGE1_ITERS="${STAGE1_ITERS:-}"
+STAGE2_ITERS="${STAGE2_ITERS:-}"
+
+ARGS=(
+  --run-root "$RUN_ROOT"
+  --method-name "$METHOD_NAME"
+  --object "$OBJECT_NAME"
+)
+
+if [ -n "$STAGE1_ITERS" ]; then
+  ARGS+=(--stage1-iters "$STAGE1_ITERS")
+fi
+if [ -n "$STAGE2_ITERS" ]; then
+  ARGS+=(--stage2-iters "$STAGE2_ITERS")
+fi
+
+python eval/aggregate_scores.py "${ARGS[@]}"

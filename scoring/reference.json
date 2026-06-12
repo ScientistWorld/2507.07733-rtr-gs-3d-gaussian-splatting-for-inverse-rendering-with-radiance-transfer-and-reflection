@@ -1,0 +1,264 @@
+{
+  "paper": {
+    "id": "2507.07733",
+    "title": "RTR-GS: 3D Gaussian Splatting for Inverse Rendering with Radiance Transfer and Reflection",
+    "reported_only": true,
+    "notes": "These are paper-reported reference metrics, not reproduced scores."
+  },
+  "experiments": {
+    "nvs_object_level": {
+      "description": "Novel view synthesis on TensoIR, Shiny Blender, and Stanford ORB, including efficiency constraints from Table 1.",
+      "source": "Table 1",
+      "weight": 0.35,
+      "primary_metric": "tensoir_psnr",
+      "metrics": {
+        "tensoir_psnr": {"higher_is_better": true, "coefficient": 1.0},
+        "tensoir_ssim": {"higher_is_better": true, "coefficient": 0.3},
+        "tensoir_lpips": {"higher_is_better": false, "coefficient": -0.3},
+        "shiny_blender_psnr": {"higher_is_better": true, "coefficient": 1.0},
+        "shiny_blender_ssim": {"higher_is_better": true, "coefficient": 0.3},
+        "shiny_blender_lpips": {"higher_is_better": false, "coefficient": -0.3},
+        "stanford_orb_psnr": {"higher_is_better": true, "coefficient": 1.0},
+        "stanford_orb_ssim": {"higher_is_better": true, "coefficient": 0.3},
+        "stanford_orb_lpips": {"higher_is_better": false, "coefficient": -0.3},
+        "training_time_hours": {"higher_is_better": false, "coefficient": -0.2},
+        "fps": {"higher_is_better": true, "coefficient": 0.2},
+        "training_iterations": {"higher_is_better": false, "coefficient": -0.1}
+      },
+      "results": {
+        "NeRO": {
+          "type": "baseline",
+          "tensoir_psnr": 32.60,
+          "tensoir_ssim": 0.933,
+          "tensoir_lpips": 0.082,
+          "shiny_blender_psnr": 30.96,
+          "shiny_blender_ssim": 0.953,
+          "shiny_blender_lpips": 0.081,
+          "stanford_orb_psnr": 29.25,
+          "stanford_orb_ssim": 0.970,
+          "stanford_orb_lpips": 0.060,
+          "training_time_hours": 8.0,
+          "fps": 0.9
+        },
+        "TensoIR": {
+          "type": "baseline",
+          "tensoir_psnr": 35.18,
+          "tensoir_ssim": 0.976,
+          "tensoir_lpips": 0.040,
+          "shiny_blender_psnr": 27.95,
+          "shiny_blender_ssim": 0.896,
+          "shiny_blender_lpips": 0.159,
+          "stanford_orb_psnr": 34.81,
+          "stanford_orb_ssim": 0.983,
+          "stanford_orb_lpips": 0.029,
+          "training_time_hours": 5.0,
+          "fps": 4
+        },
+        "GS-IR": {
+          "type": "baseline",
+          "tensoir_psnr": 34.80,
+          "tensoir_ssim": 0.960,
+          "tensoir_lpips": 0.047,
+          "shiny_blender_psnr": 26.98,
+          "shiny_blender_ssim": 0.874,
+          "shiny_blender_lpips": 0.152,
+          "stanford_orb_psnr": 32.95,
+          "stanford_orb_ssim": 0.928,
+          "stanford_orb_lpips": 0.054,
+          "training_time_hours": 0.4,
+          "fps": 189
+        },
+        "R3DG": {
+          "type": "baseline",
+          "tensoir_psnr": 37.15,
+          "tensoir_ssim": 0.981,
+          "tensoir_lpips": 0.024,
+          "shiny_blender_psnr": 27.30,
+          "shiny_blender_ssim": 0.922,
+          "shiny_blender_lpips": 0.121,
+          "stanford_orb_psnr": 38.54,
+          "stanford_orb_ssim": 0.988,
+          "stanford_orb_lpips": 0.016,
+          "training_time_hours": 1.0,
+          "fps": 16
+        },
+        "3DGS-DR": {
+          "type": "baseline",
+          "tensoir_psnr": 38.15,
+          "tensoir_ssim": 0.979,
+          "tensoir_lpips": 0.031,
+          "shiny_blender_psnr": 32.03,
+          "shiny_blender_ssim": 0.960,
+          "shiny_blender_lpips": 0.084,
+          "stanford_orb_psnr": 39.80,
+          "stanford_orb_ssim": 0.987,
+          "stanford_orb_lpips": 0.015,
+          "training_time_hours": 0.4,
+          "fps": 271
+        },
+        "GShader": {
+          "type": "baseline",
+          "tensoir_psnr": 37.13,
+          "tensoir_ssim": 0.982,
+          "tensoir_lpips": 0.023,
+          "shiny_blender_psnr": 30.87,
+          "shiny_blender_ssim": 0.953,
+          "shiny_blender_lpips": 0.088,
+          "stanford_orb_psnr": 36.02,
+          "stanford_orb_ssim": 0.989,
+          "stanford_orb_lpips": 0.017,
+          "training_time_hours": 1.0,
+          "fps": 65
+        },
+        "RTR-GS": {
+          "type": "proposed",
+          "tensoir_psnr": 39.17,
+          "tensoir_ssim": 0.985,
+          "tensoir_lpips": 0.021,
+          "shiny_blender_psnr": 33.99,
+          "shiny_blender_ssim": 0.971,
+          "shiny_blender_lpips": 0.061,
+          "stanford_orb_psnr": 39.81,
+          "stanford_orb_ssim": 0.990,
+          "stanford_orb_lpips": 0.016,
+          "training_time_hours": 0.5,
+          "fps": 133,
+          "training_iterations": 40000
+        },
+        "RTR-GS_HR": {
+          "type": "proposed",
+          "tensoir_psnr": 41.39,
+          "tensoir_ssim": 0.988,
+          "tensoir_lpips": 0.017,
+          "shiny_blender_psnr": 35.24,
+          "shiny_blender_ssim": 0.975,
+          "shiny_blender_lpips": 0.055,
+          "stanford_orb_psnr": 40.49,
+          "stanford_orb_ssim": 0.991,
+          "stanford_orb_lpips": 0.014,
+          "training_time_hours": 0.5,
+          "fps": 96,
+          "training_iterations": 30000
+        }
+      }
+    },
+    "relighting_object_level": {
+      "description": "Relighting quality on TensoIR, Shiny Blender, and Stanford ORB from Table 2.",
+      "source": "Table 2",
+      "weight": 0.35,
+      "primary_metric": "tensoir_psnr",
+      "metrics": {
+        "tensoir_psnr": {"higher_is_better": true, "coefficient": 1.0},
+        "tensoir_ssim": {"higher_is_better": true, "coefficient": 0.3},
+        "tensoir_lpips": {"higher_is_better": false, "coefficient": -0.3},
+        "shiny_blender_psnr": {"higher_is_better": true, "coefficient": 1.0},
+        "shiny_blender_ssim": {"higher_is_better": true, "coefficient": 0.3},
+        "shiny_blender_lpips": {"higher_is_better": false, "coefficient": -0.3},
+        "stanford_orb_psnr": {"higher_is_better": true, "coefficient": 1.0},
+        "stanford_orb_ssim": {"higher_is_better": true, "coefficient": 0.3},
+        "stanford_orb_lpips": {"higher_is_better": false, "coefficient": -0.3},
+        "training_iterations": {"higher_is_better": false, "coefficient": -0.1}
+      },
+      "results": {
+        "TensoIR": {
+          "type": "baseline",
+          "tensoir_psnr": 28.55,
+          "tensoir_ssim": 0.945,
+          "tensoir_lpips": 0.080,
+          "shiny_blender_psnr": 22.30,
+          "shiny_blender_ssim": 0.842,
+          "shiny_blender_lpips": 0.184,
+          "stanford_orb_psnr": 26.22,
+          "stanford_orb_ssim": 0.947,
+          "stanford_orb_lpips": 0.049
+        },
+        "GShader": {
+          "type": "baseline",
+          "tensoir_psnr": 26.86,
+          "tensoir_ssim": 0.930,
+          "tensoir_lpips": 0.063,
+          "shiny_blender_psnr": 19.20,
+          "shiny_blender_ssim": 0.874,
+          "shiny_blender_lpips": 0.131,
+          "stanford_orb_psnr": 26.23,
+          "stanford_orb_ssim": 0.952,
+          "stanford_orb_lpips": 0.043
+        },
+        "GS-IR": {
+          "type": "baseline",
+          "tensoir_psnr": 25.98,
+          "tensoir_ssim": 0.897,
+          "tensoir_lpips": 0.092,
+          "shiny_blender_psnr": 21.18,
+          "shiny_blender_ssim": 0.846,
+          "shiny_blender_lpips": 0.160,
+          "stanford_orb_psnr": 28.44,
+          "stanford_orb_ssim": 0.960,
+          "stanford_orb_lpips": 0.038
+        },
+        "R3DG": {
+          "type": "baseline",
+          "tensoir_psnr": 28.52,
+          "tensoir_ssim": 0.931,
+          "tensoir_lpips": 0.069,
+          "shiny_blender_psnr": 20.69,
+          "shiny_blender_ssim": 0.869,
+          "shiny_blender_lpips": 0.141,
+          "stanford_orb_psnr": 27.88,
+          "stanford_orb_ssim": 0.957,
+          "stanford_orb_lpips": 0.039
+        },
+        "RTR-GS": {
+          "type": "proposed",
+          "tensoir_psnr": 30.10,
+          "tensoir_ssim": 0.944,
+          "tensoir_lpips": 0.053,
+          "shiny_blender_psnr": 26.16,
+          "shiny_blender_ssim": 0.928,
+          "shiny_blender_lpips": 0.084,
+          "stanford_orb_psnr": 28.93,
+          "stanford_orb_ssim": 0.967,
+          "stanford_orb_lpips": 0.029,
+          "training_iterations": 40000
+        }
+      }
+    },
+    "normal_estimation": {
+      "description": "Normal estimation quality with Gaussian-based methods on TensoIR and Shiny Blender from Table 4.",
+      "source": "Table 4",
+      "weight": 0.15,
+      "primary_metric": "shiny_blender_mae",
+      "metrics": {
+        "tensoir_mae": {"higher_is_better": false, "coefficient": -1.0},
+        "shiny_blender_mae": {"higher_is_better": false, "coefficient": -1.0},
+        "training_iterations": {"higher_is_better": false, "coefficient": -0.1}
+      },
+      "results": {
+        "GS-IR": {"type": "baseline", "tensoir_mae": 5.313, "shiny_blender_mae": 9.328},
+        "R3DG": {"type": "baseline", "tensoir_mae": 5.914, "shiny_blender_mae": 9.238},
+        "3DGS-DR": {"type": "baseline", "tensoir_mae": 5.728, "shiny_blender_mae": 3.632},
+        "GShader": {"type": "baseline", "tensoir_mae": 5.303, "shiny_blender_mae": 4.800},
+        "RTR-GS": {"type": "proposed", "tensoir_mae": 5.347, "shiny_blender_mae": 3.091, "training_iterations": 40000}
+      }
+    },
+    "ablation_shiny_blender": {
+      "description": "Component and training-protocol ablations on Shiny Blender from Table 5.",
+      "source": "Table 5",
+      "weight": 0.15,
+      "primary_metric": "nvs_psnr",
+      "metrics": {
+        "nvs_psnr": {"higher_is_better": true, "coefficient": 1.0},
+        "relighting_psnr": {"higher_is_better": true, "coefficient": 1.0},
+        "training_iterations": {"higher_is_better": false, "coefficient": -0.1}
+      },
+      "results": {
+        "RTR-GS": {"type": "proposed", "nvs_psnr": 33.99, "relighting_psnr": 26.16, "training_iterations": 40000},
+        "w_o_radiance_transfer": {"type": "baseline", "nvs_psnr": 32.15, "relighting_psnr": 25.85, "training_iterations": 40000},
+        "w_o_propagation": {"type": "baseline", "nvs_psnr": 33.26, "relighting_psnr": 26.09, "training_iterations": 40000},
+        "w_o_Lm": {"type": "baseline", "nvs_psnr": 33.76, "relighting_psnr": 25.88, "training_iterations": 40000},
+        "w_frozen_geometry": {"type": "baseline", "nvs_psnr": 31.49, "relighting_psnr": 24.66, "training_iterations": 40000},
+        "w_o_hybrid_rendering": {"type": "baseline", "nvs_psnr": 32.90, "relighting_psnr": 25.18, "training_iterations": 40000}
+      }
+    }
+  }
+}

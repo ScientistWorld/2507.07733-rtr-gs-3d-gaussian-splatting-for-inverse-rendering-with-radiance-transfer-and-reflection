@@ -16,4 +16,30 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system \
+  torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu121
+
+uv pip install --system \
+  matplotlib==3.8.4 \
+  tensorboard==2.16.2 \
+  tqdm==4.66.4 \
+  imageio==2.34.1 \
+  imageio-ffmpeg==0.5.1 \
+  opencv-python-headless==4.9.0.80 \
+  pillow==10.3.0 \
+  plyfile==1.0.3 \
+  scipy==1.11.4 \
+  scikit-image==0.22.0 \
+  trimesh==4.4.1 \
+  kornia==0.6.12 \
+  OpenEXR==3.2.4 \
+  PyEXR==0.3.10 \
+  dearpygui==1.10.1 \
+  open3d==0.18.0
+
+# CUDA extensions used by the official RTR-GS renderer and baking code.
+uv pip install --system /home/user/method/RTR-GS/submodules/simple-knn
+uv pip install --system /home/user/method/RTR-GS/submodules/rtr_gs-rasterization
+uv pip install --system /home/user/method/RTR-GS/submodules/gs-ir
+uv pip install --system /home/user/method/RTR-GS/submodules/diff-gaussian-rasterization
+uv pip install --system /home/user/method/RTR-GS/submodules/nvdiffrast

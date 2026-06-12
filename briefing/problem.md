@@ -6,12 +6,14 @@ Do NOT describe the paper's method or solution here — only the problem itself.
 
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Given posed multi-view images of an object or scene under fixed unknown illumination, can a system recover a representation that supports accurate novel view synthesis, physically credible relighting under new environment maps, high-quality surface normals, and useful material-light decomposition, including for highly reflective surfaces?
+
+The central gap is that reflective objects produce high-frequency, view-dependent appearance that can be hard to separate from geometry and lighting. A solution must avoid explaining reflections with incorrect geometry or scene artifacts, because those errors degrade both novel views and downstream relighting.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Reliable inverse rendering enables object relighting, material editing, lighting estimation, and scene reuse in graphics, AR/VR, and content creation from ordinary multi-view captures. Reflective objects are common and are a major failure case for many reconstruction and relighting systems.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful solution should render held-out views accurately, relight the scene under novel environment maps with realistic shadows and reflections, estimate normals with low angular error, recover plausible appearance factors, and preserve practical training and inference efficiency.

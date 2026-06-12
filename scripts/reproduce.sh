@@ -14,11 +14,17 @@
 # You do not need to run this, but keep this in good shape
 # so other agents can easily run a full loop of reproduction and get the paper's numbers.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+OBJECT_NAME="${OBJECT_NAME:-armadillo}"
+STAGE1_ITERS="${STAGE1_ITERS:-30000}"
+STAGE2_ITERS="${STAGE2_ITERS:-40000}"
+RUN_RELIGHTING="${RUN_RELIGHTING:-0}"
+
+OBJECT_NAME="$OBJECT_NAME" \
+STAGE1_ITERS="$STAGE1_ITERS" \
+STAGE2_ITERS="$STAGE2_ITERS" \
+RUN_RELIGHTING="$RUN_RELIGHTING" \
+  bash scripts/method.sh

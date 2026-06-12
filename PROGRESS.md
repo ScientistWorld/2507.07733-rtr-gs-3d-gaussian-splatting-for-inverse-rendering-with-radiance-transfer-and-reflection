@@ -2,19 +2,28 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Paper analysis is complete enough to target the core claim: RTR-GS reconstructs view-dependent appearance while also producing relightable PBR factors through its two-stage radiance-transfer and PBR pipeline.
+- The official RTR-GS codebase is vendored under `method/RTR-GS`, including required CUDA extension submodules.
+- `scripts/download.sh` can recreate the required TensoIR armadillo archive and the evaluation-time LPIPS/VGG weights from verified URLs.
+- `scripts/method.sh` runs the official two-stage procedure: stage-1 hybrid training, occlusion baking, stage-2 hybrid/PBR training, NVS rendering/evaluation, then score aggregation.
+- `scripts/evaluate.sh` reads method artifacts and writes `scoring/scores.json` without importing from `method/`.
+- `python validate.py` passes for the current workspace structure and `scoring/reference.json`.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+- No reproduced scores yet. The first compute job will run a reduced-iteration smoke test on TensoIR armadillo to verify the container, CUDA extensions, data preparation, training, baking, rendering, and score writing.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the smoke job and fix any container/runtime issues.
+- After `method_runs`, run a longer RTR-GS training job on armadillo to test the core NVS and inverse-rendering claim.
+- Enable relighting evaluation once `.hdr` environment maps or an equivalent verified local relighting set is available.
+- Add final scoring documentation files after reproduced scores exist.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- `/home/user/shared/datasets` was not writable in this environment, so the verified TensoIR armadillo archive is cached in workspace-local `data/downloads/` and recreated by `scripts/download.sh`.
+- The bundled official LPIPS code would otherwise download VGG/LPIPS weights at runtime; these weights are now cached in `data/downloads/torch` and `TORCH_HOME` is set in `scripts/method.sh`.
 
 ## Deviations from Paper
 
@@ -35,3 +44,4 @@
      The test: could someone reading your code identify which algorithm from
      the paper you implemented? If not, you replaced the method. -->
 
+- Scale for the first submitted job only: the smoke run uses 300 stage-1 iterations, 450 total stage-2 iterations, diffuse transfer starting at 100 iterations, and a 32^3 occlusion grid. The paper uses 30k stage-1 iterations, 40k total iterations, diffuse transfer after 3k iterations, and a 128^3 occlusion grid. This first job is only to establish `method_runs`; it is not claimed as `core_claim`.

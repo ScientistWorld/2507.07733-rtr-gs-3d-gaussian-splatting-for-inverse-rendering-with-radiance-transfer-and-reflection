@@ -15,7 +15,13 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-06-12 01:25] - none
+- Read the RTR-GS paper and identified the two-stage inverse-rendering pipeline: hybrid radiance-transfer/reflection-map training, baked occlusion, then joint hybrid/PBR optimization.
+- Cloned the official RTR-GS implementation, including CUDA rasterization submodules and nvdiffrast, into `method/RTR-GS`.
+- Prepared a reproducible TensoIR-Synthetic armadillo dataset path and cached the verified Zenodo archive in `data/downloads/tensoir`.
+- Added method, evaluation, download, and environment scripts for a first reduced-iteration end-to-end smoke job.
+- Cached TorchVision VGG16 and LPIPS VGG weights locally so compute jobs do not need internet during evaluation.
+- Validated the workspace structure and reference scoring schema with `python validate.py`.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.

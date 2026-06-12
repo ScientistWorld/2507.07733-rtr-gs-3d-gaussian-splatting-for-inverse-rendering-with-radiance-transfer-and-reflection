@@ -9,12 +9,18 @@
 # Make sure all data, code, and dependencies are already in the
 # workspace or baked into the container before submitting.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
-
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+# Reduced-iteration RTR-GS smoke test. This still executes the paper's
+# official two-stage procedure: hybrid rendering, occlusion baking, and
+# PBR decomposition, but is intentionally too short for a core-claim score.
+OBJECT_NAME=armadillo \
+STAGE1_ITERS=300 \
+STAGE2_ITERS=450 \
+DIFFUSE_ITERATION=100 \
+OCCLUSION_RES=32 \
+RUN_RELIGHTING=0 \
+RUN_ROOT=outputs/rtr_gs_smoke/tensoir/armadillo \
+  bash scripts/method.sh

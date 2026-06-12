@@ -9,22 +9,44 @@
 #
 # Update the storage estimate below as you add downloads.
 #
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
+# Estimated total download size: 5.4 GB
+# Estimated disk usage after extraction: about 10-15 GB for one TensoIR object
 #
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
+# This script writes only to workspace-local paths so a fresh clone can
+# recreate the required data without machine-specific caches.
 
-set -e
+set -euo pipefail
 
-cd "$(dirname "$0")"
+cd /home/user
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+mkdir -p data/downloads/tensoir
+mkdir -p data/downloads/torch/hub/checkpoints
+
+# TensoIR-Synthetic armadillo object. Verified with:
+# curl -L -I https://zenodo.org/api/records/7880113/files/armadillo.zip/content
+# HTTP 200, content-length 4871632476, filename armadillo.zip.
+if [ ! -f data/downloads/tensoir/armadillo.zip ]; then
+  curl -L --retry 5 --continue-at - \
+    -o data/downloads/tensoir/armadillo.zip \
+    https://zenodo.org/api/records/7880113/files/armadillo.zip/content
+fi
+
+# TorchVision VGG16 weights used by the official LPIPS evaluation path.
+# Verified with:
+# curl -L -I https://download.pytorch.org/models/vgg16-397923af.pth
+# HTTP 200, content-length 553433881.
+if [ ! -f data/downloads/torch/hub/checkpoints/vgg16-397923af.pth ]; then
+  curl -L --retry 5 --continue-at - \
+    -o data/downloads/torch/hub/checkpoints/vgg16-397923af.pth \
+    https://download.pytorch.org/models/vgg16-397923af.pth
+fi
+
+# LPIPS VGG linear calibration weights used by the bundled lpipsPyTorch code.
+# Verified with:
+# curl -L -I https://raw.githubusercontent.com/richzhang/PerceptualSimilarity/master/lpips/weights/v0.1/vgg.pth
+# HTTP 200, content-length 7289.
+if [ ! -f data/downloads/torch/hub/checkpoints/vgg.pth ]; then
+  curl -L --retry 5 --continue-at - \
+    -o data/downloads/torch/hub/checkpoints/vgg.pth \
+    https://raw.githubusercontent.com/richzhang/PerceptualSimilarity/master/lpips/weights/v0.1/vgg.pth
+fi
