@@ -21,6 +21,12 @@ OCCLUSION_RES="${OCCLUSION_RES:-128}"
 RUN_RELIGHTING="${RUN_RELIGHTING:-0}"
 ENV_MAP_PATH="${ENV_MAP_PATH:-method/RTR-GS/env_maps/}"
 CLEAN_RUN_ROOT="${CLEAN_RUN_ROOT:-0}"
+RTR_GS_DEBUG="${RTR_GS_DEBUG:-0}"
+
+TRAIN_DEBUG_ARGS=()
+if [ "$RTR_GS_DEBUG" = "1" ]; then
+  TRAIN_DEBUG_ARGS+=(--debug)
+fi
 
 export TORCH_HOME="/home/user/data/downloads/torch"
 
@@ -46,7 +52,8 @@ python train.py --eval \
   --ref_map \
   --skip_eval \
   -t render_ref \
-  --compute_with_prt
+  --compute_with_prt \
+  "${TRAIN_DEBUG_ARGS[@]}"
 
 python baking.py \
   --checkpoint "/home/user/${RUN_ROOT}/stage1/checkpoint/chkpnt${STAGE1_ITERS}.pth" \
@@ -67,7 +74,8 @@ python train.py --eval \
   --metallic \
   --ref_map \
   -t render_ref_pbr \
-  --compute_with_prt
+  --compute_with_prt \
+  "${TRAIN_DEBUG_ARGS[@]}"
 
 python render_and_eval.py \
   -s "/home/user/${SCENE_PATH}" \

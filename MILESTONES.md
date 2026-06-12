@@ -50,5 +50,9 @@
 - Job `6e86b875-70e` reached the same first RTR-GS training iteration and failed in PyTorch `grid_sample` during BRDF LUT lookup.
 - Replaced the LUT sampler with an explicit bilinear lookup from the same BRDF table and enabled synchronous CUDA errors for the next smoke job.
 
+### [2026-06-12 02:36] - none
+- Job `a08db51f-ff9` got past BRDF LUT sampling and failed immediately after the RTR-GS rasterizer returned, on the first read of `num_contrib`.
+- Added an `RTR_GS_DEBUG` method-script switch and enabled it in the smoke job so the vendored rasterizer performs internal CUDA synchronization and reports the exact failing kernel.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.

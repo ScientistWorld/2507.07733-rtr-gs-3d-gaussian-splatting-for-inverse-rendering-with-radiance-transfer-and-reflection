@@ -11,7 +11,7 @@
 
 ## Results
 
-- No reproduced scores yet. Job `6e86b875-70e` reached the first RTR-GS training iteration, then failed in the replacement PyTorch `grid_sample` BRDF LUT lookup before completing any optimization step. The next job retries the same reduced-iteration smoke test with an explicit bilinear BRDF LUT lookup that avoids both nvdiffrast's 2D texture path and `grid_sample`.
+- No reproduced scores yet. Job `a08db51f-ff9` got past the BRDF LUT sampler but failed immediately after the RTR-GS Gaussian rasterizer returned, when Python first read `num_contrib`. The next job reruns the same reduced smoke test with RTR-GS's internal rasterizer CUDA checks enabled to identify the exact failing kernel.
 
 ## Remaining
 
@@ -31,6 +31,7 @@
 - Job `b198f5e2-3ab` passed environment setup and started runtime, then failed because the TensoIR armadillo archive extracts the valid scene at the archive root instead of inside an `armadillo/` wrapper directory. `data/prepare_tensoir.py` now accepts root-level scene metadata and clears stale partial extracts before retrying.
 - Job `a9725ba6-885` loaded TensoIR armadillo, initialized the Gaussian point cloud, built the runtime renderutils extension, and entered training, then failed at the first BRDF LUT call through `nvdiffrast.torch.texture` with CUDA error 700. `pbr/shade.py` now samples the same 2D BRDF LUT with clamped bilinear `torch.nn.functional.grid_sample` while leaving cube-map environment sampling and the RTR-GS training procedure unchanged.
 - Job `6e86b875-70e` failed at the same first-iteration BRDF LUT lookup after switching to `grid_sample`, indicating the remaining issue is in the CUDA sampler backend path rather than in dataset or setup. `pbr/shade.py` now uses an explicit differentiable bilinear lookup from the same BRDF table, and the next smoke job enables `CUDA_LAUNCH_BLOCKING=1` so any further illegal memory access is reported at the real failing operation.
+- Job `a08db51f-ff9` passed the explicit BRDF LUT lookup path and reached the RTR-GS rasterizer output, then failed on `num_contrib > 0`. The vendored rasterizer only synchronizes and checks CUDA kernel errors when `--debug` is passed, so `scripts/method.sh` now exposes `RTR_GS_DEBUG=1` and the next smoke job enables it.
 
 ## Deviations from Paper
 
