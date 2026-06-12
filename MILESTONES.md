@@ -33,4 +33,9 @@
 - The run then failed in tile-range identification after sorted duplicate keys included an out-of-range tile id.
 - Patched duplicate-key initialization and tile-range bounds checks; preparing another rebuilt smoke submission.
 
+### [2026-06-12 04:47] - none
+- Job `94b7b8d4-b11` advanced stage-1 training to about iteration 42/80 with PSNR around 22, confirming the duplicate-key sentinel patch moved past the prior crash.
+- The run then failed inside the forward render kernel, likely from an invalid sorted Gaussian id reaching a Gaussian-array read or weight atomic.
+- Patched the render kernel to bounds-check point-list ids against `P`; preparing another rebuilt smoke submission.
+
 ## Stop Justification

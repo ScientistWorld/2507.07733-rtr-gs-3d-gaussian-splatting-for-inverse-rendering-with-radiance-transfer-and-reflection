@@ -284,7 +284,7 @@ __global__ void __launch_bounds__(BLOCK_X * BLOCK_Y)
 renderCUDA(
 	const uint2* __restrict__ ranges,
 	const uint32_t* __restrict__ point_list,
-	const int S, int W, int H,
+	const int P, const int S, int W, int H,
 	const float2* __restrict__ points_xy_image,
 	const float* __restrict__ depths,
 	const float* __restrict__ features,
@@ -343,15 +343,27 @@ renderCUDA(
 		if (range.x + progress < range.y)
 		{
 			int coll_id = point_list[range.x + progress];
-			collected_id[block.thread_rank()] = coll_id;
-			collected_xy[block.thread_rank()] = points_xy_image[coll_id];
-			collected_conic_opacity[block.thread_rank()] = conic_opacity[coll_id];
+			if (coll_id >= 0 && coll_id < P)
+			{
+				collected_id[block.thread_rank()] = coll_id;
+				collected_xy[block.thread_rank()] = points_xy_image[coll_id];
+				collected_conic_opacity[block.thread_rank()] = conic_opacity[coll_id];
+			}
+			else
+			{
+				collected_id[block.thread_rank()] = -1;
+				collected_xy[block.thread_rank()] = make_float2(0.0f, 0.0f);
+				collected_conic_opacity[block.thread_rank()] = make_float4(0.0f, 0.0f, 0.0f, 0.0f);
+			}
 		}
 		block.sync();
 
 		// Iterate over current batch
 		for (int j = 0; !done && j < min(BLOCK_SIZE, toDo); j++)
 		{
+			if (collected_id[j] < 0)
+				continue;
+
 			// Keep track of current position in range
 			contributor++;
 
@@ -513,7 +525,7 @@ void FORWARD::render(
 	const dim3 grid, dim3 block,
 	const uint2* ranges,
 	const uint32_t* point_list,
-	const int S, int W, int H,
+	const int P, const int S, int W, int H,
 	const float2* means2D,
 	const float* depths,
 	const float* features,
@@ -532,7 +544,7 @@ void FORWARD::render(
 	renderCUDA<NUM_CHANNELS> << <grid, block >> > (
 		ranges,
 		point_list,
-		S, W, H,
+		P, S, W, H,
 		means2D,
 		depths,
 		features,
