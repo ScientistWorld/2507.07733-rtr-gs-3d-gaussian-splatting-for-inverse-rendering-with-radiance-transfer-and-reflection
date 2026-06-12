@@ -11,6 +11,7 @@
 
 #include "forward.h"
 #include "auxiliary.h"
+#include <math.h>
 #include <cooperative_groups.h>
 #include <cooperative_groups/reduce.h>
 namespace cg = cooperative_groups;
@@ -215,10 +216,12 @@ __global__ void preprocessCUDA(int P, int D, int M,
 
 	// Compute 2D screen-space covariance matrix
 	float3 cov = computeCov2D(p_orig, focal_x, focal_y, tan_fovx, tan_fovy, cov3D, viewmatrix);
+	if (!isfinite(cov.x) || !isfinite(cov.y) || !isfinite(cov.z))
+		return;
 
 	// Invert covariance (EWA algorithm)
 	float det = (cov.x * cov.z - cov.y * cov.y);
-	if (det == 0.0f)
+	if (!isfinite(det) || det <= 0.0f)
 		return;
 	float det_inv = 1.f / det;
 	float3 conic = { cov.z * det_inv, -cov.y * det_inv, cov.x * det_inv };
@@ -228,13 +231,23 @@ __global__ void preprocessCUDA(int P, int D, int M,
 	// of screen-space tiles that this Gaussian overlaps with. Quit if
 	// rectangle covers 0 tiles.
 	float mid = 0.5f * (cov.x + cov.z);
-	float lambda1 = mid + sqrt(max(0.1f, mid * mid - det));
-	float lambda2 = mid - sqrt(max(0.1f, mid * mid - det));
-	float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
+	float lambda1 = mid + sqrtf(max(0.1f, mid * mid - det));
+	float lambda2 = mid - sqrtf(max(0.1f, mid * mid - det));
+	float radius_f = ceilf(3.f * sqrtf(max(lambda1, lambda2)));
+	if (!isfinite(radius_f) || radius_f <= 0.0f)
+		return;
+	int my_radius = (int)radius_f;
+	int max_radius = W > H ? W : H;
+	if (my_radius > max_radius)
+		my_radius = max_radius;
 	float2 point_image = { ndc2Pix(p_proj.x, W), ndc2Pix(p_proj.y, H) };
+	if (!isfinite(point_image.x) || !isfinite(point_image.y))
+		return;
 	uint2 rect_min, rect_max;
 	getRect(point_image, my_radius, rect_min, rect_max, grid);
-	if ((rect_max.x - rect_min.x) * (rect_max.y - rect_min.y) == 0)
+	uint32_t touched = (rect_max.y - rect_min.y) * (rect_max.x - rect_min.x);
+	uint32_t max_touched = grid.x * grid.y;
+	if (touched == 0 || touched > max_touched)
 		return;
 
 	// If colors have been precomputed, use them, otherwise convert
@@ -254,7 +267,7 @@ __global__ void preprocessCUDA(int P, int D, int M,
 	points_xy_image[idx] = point_image;
 	// Inverse 2D covariance and opacity neatly pack into one float4
 	conic_opacity[idx] = { conic.x, conic.y, conic.z, opacities[idx] };
-	tiles_touched[idx] = (rect_max.y - rect_min.y) * (rect_max.x - rect_min.x);
+	tiles_touched[idx] = touched;
 }
 
 // Main rasterization method. Collaboratively works on one tile per

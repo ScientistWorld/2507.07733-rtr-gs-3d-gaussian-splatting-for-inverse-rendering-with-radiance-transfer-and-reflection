@@ -62,5 +62,9 @@
 - Job `a2911256-000` confirmed the same `duplicateWithKeys` rasterizer failure after reducing the smoke run to 20k initial points and half-resolution images.
 - Patched the vendored RTR-GS rasterizer to bound duplicate key/value writes by the allocated prefix-sum count and force-reinstall the extension in setup for the next job.
 
+### [2026-06-12 03:05] - none
+- Job `4c6fec6e-66c` got past the previous rasterizer illegal access and ran several stage-1 training iterations, with PSNR improving from about 9.3 to 18.8.
+- The job then failed with an impossible binning-buffer OOM; patched rasterizer preprocessing to skip non-finite/invalid Gaussian footprints, cap screen radii, and reject impossible duplicate counts before allocation.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.

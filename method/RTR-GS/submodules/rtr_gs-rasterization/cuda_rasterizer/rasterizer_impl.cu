@@ -292,6 +292,11 @@ int CudaRasterizer::Rasterizer::forward(
 	// Retrieve total number of Gaussian instances to launch and resize aux buffers
 	int num_rendered;
 	CHECK_CUDA(cudaMemcpy(&num_rendered, geomState.point_offsets + P - 1, sizeof(int), cudaMemcpyDeviceToHost), debug);
+	size_t max_rendered = static_cast<size_t>(P) * static_cast<size_t>(tile_grid.x) * static_cast<size_t>(tile_grid.y);
+	if (num_rendered < 0 || static_cast<size_t>(num_rendered) > max_rendered)
+	{
+		throw std::runtime_error("Invalid rasterizer duplicate count from preprocessing");
+	}
 
 	size_t binning_chunk_size = required<BinningState>(num_rendered);
 	char* binning_chunkptr = binningBuffer(binning_chunk_size);
