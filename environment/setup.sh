@@ -46,7 +46,7 @@ uv pip install --system \
 
 # CUDA extensions used by the official RTR-GS renderer and baking code.
 uv pip install --system --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/simple-knn"
-uv pip install --system --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/rtr_gs-rasterization"
+uv pip install --system --force-reinstall --no-deps --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/rtr_gs-rasterization"
 uv pip install --system --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/gs-ir"
 uv pip install --system --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/diff-gaussian-rasterization"
 uv pip install --system --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/nvdiffrast"

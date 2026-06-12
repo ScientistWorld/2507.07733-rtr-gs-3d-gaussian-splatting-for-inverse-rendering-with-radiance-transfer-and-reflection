@@ -11,7 +11,7 @@
 
 ## Results
 
-- No reproduced scores yet. Job `bf303b94-227` got past the BRDF LUT sampler and, with RTR-GS rasterizer debug checks enabled, localized the first-iteration CUDA illegal memory access to the rasterizer Gaussian duplication/binning kernel. The next job keeps the official two-stage pipeline but uses a smaller smoke-only image scale and synthetic initialization size to reduce binning pressure.
+- No reproduced scores yet. Job `a2911256-000` confirmed the first-iteration CUDA illegal memory access still occurs in the rasterizer Gaussian duplication/binning kernel even with 20k initial points and half-resolution images. The next job uses a patched vendored rasterizer that bounds duplicate key/value writes by the allocated prefix-sum count and force-reinstalls that extension.
 
 ## Remaining
 
@@ -33,6 +33,7 @@
 - Job `6e86b875-70e` failed at the same first-iteration BRDF LUT lookup after switching to `grid_sample`, indicating the remaining issue is in the CUDA sampler backend path rather than in dataset or setup. `pbr/shade.py` now uses an explicit differentiable bilinear lookup from the same BRDF table, and the next smoke job enables `CUDA_LAUNCH_BLOCKING=1` so any further illegal memory access is reported at the real failing operation.
 - Job `a08db51f-ff9` passed the explicit BRDF LUT lookup path and reached the RTR-GS rasterizer output, then failed on `num_contrib > 0`. The vendored rasterizer only synchronizes and checks CUDA kernel errors when `--debug` is passed, so `scripts/method.sh` now exposes `RTR_GS_DEBUG=1` and the next smoke job enables it.
 - Job `bf303b94-227` reran with rasterizer debug checks and failed inside `duplicateWithKeys` after preprocessing/scanning the initial Gaussian tiles. `scripts/method.sh` now exposes `RTR_GS_RESOLUTION`, and the synthetic dataset readers honor `RTR_GS_SYNTHETIC_INIT_POINTS`; the next smoke job regenerates the initial point cloud at 20k points and trains at half resolution while preserving the same RTR-GS stage-1, baking, stage-2, and evaluation sequence.
+- Job `a2911256-000` regenerated the 20k-point cloud, loaded 400x400 images (`camera_dirs_shape: torch.Size([160000, 3])`), and still failed at `duplicateWithKeys`. The vendored `rtr_gs-rasterization` extension now passes `num_rendered` into that kernel and guards writes against the allocated key/value array length; `environment/setup.sh` force-reinstalls the extension so the next job uses the patched CUDA code.
 
 ## Deviations from Paper
 
@@ -55,3 +56,4 @@
 
 - Scale for the first submitted job only: the smoke run uses 300 stage-1 iterations, 450 total stage-2 iterations, diffuse transfer starting at 100 iterations, and a 32^3 occlusion grid. The paper uses 30k stage-1 iterations, 40k total iterations, diffuse transfer after 3k iterations, and a 128^3 occlusion grid. This first job is only to establish `method_runs`; it is not claimed as `core_claim`.
 - Additional smoke-only scale controls after the rasterizer binning crash: the next test regenerates the synthetic initialization with 20k random points instead of the paper default 100k and loads images with `--resolution 2` instead of full resolution. These controls are disabled by default in `scripts/method.sh`; they are only used for the current runtime smoke test and do not replace the RTR-GS algorithm.
+- Local compatibility patch to the vendored RTR-GS rasterizer: the duplicate key/value emission kernel now receives the allocated duplicate count and avoids out-of-range writes if preprocessing produces a pathological first-iteration mismatch. For valid RTR-GS prefix sums this branch is not taken and the algorithmic binning/sorting/rendering procedure is unchanged.

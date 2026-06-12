@@ -75,6 +75,7 @@ __global__ void duplicateWithKeys(
 	uint64_t* gaussian_keys_unsorted,
 	uint32_t* gaussian_values_unsorted,
 	int* radii,
+	uint32_t total_rendered,
 	dim3 grid)
 {
 	auto idx = cg::this_grid().thread_rank();
@@ -99,6 +100,8 @@ __global__ void duplicateWithKeys(
 		{
 			for (int x = rect_min.x; x < rect_max.x; x++)
 			{
+				if (off >= total_rendered)
+					return;
 				uint64_t key = y * grid.x + x;  //tile_id
 				key <<= 32;
 				key |= *((uint32_t*)&depths[idx]);
@@ -304,6 +307,7 @@ int CudaRasterizer::Rasterizer::forward(
 		binningState.point_list_keys_unsorted,
 		binningState.point_list_unsorted,
 		radii,
+		static_cast<uint32_t>(num_rendered),
 		tile_grid)
 	CHECK_CUDA(, debug)
 

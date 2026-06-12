@@ -58,5 +58,9 @@
 - Job `bf303b94-227` reran with RTR-GS rasterizer debug checks and localized the CUDA illegal memory access to the Gaussian duplication/binning kernel.
 - Added smoke-only controls for synthetic initialization size and training resolution; the next job regenerates a 20k-point initial cloud and trains at half resolution while preserving the official two-stage RTR-GS procedure.
 
+### [2026-06-12 02:49] - none
+- Job `a2911256-000` confirmed the same `duplicateWithKeys` rasterizer failure after reducing the smoke run to 20k initial points and half-resolution images.
+- Patched the vendored RTR-GS rasterizer to bound duplicate key/value writes by the allocated prefix-sum count and force-reinstall the extension in setup for the next job.
+
 ## Stop Justification
 - Not stopped. Current milestone remains `none` until the RTR-GS pipeline runs successfully on a compute node.
