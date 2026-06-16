@@ -232,6 +232,55 @@ For relighting on TensoIR and Shiny Blender, apply the paper's stated channel-wi
 
 </details>
 
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.2h
+- **Jobs**: 15 total (0 completed, 15 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 01:25] - none
+- Read the RTR-GS paper and identified the paper's actual two-stage pipeline: hybrid radiance-transfer/reflection-map training, occlusion baking, and joint hybrid/PBR optimization.
+- Vendored the official RTR-GS implementation and CUDA submodules under `method/RTR-GS`.
+- Prepared TensoIR armadillo data, cached required LPIPS/VGG weights, and added method, evaluation, download, and environment scripts.
+- Validated the workspace structure and reference scoring schema.
+
+### [2026-06-12 03:49] - none
+- Prior smoke jobs reached RTR-GS stage-1 optimization with PSNR improving from about 9.3 to 18.9, but failed in the vendored rasterizer's duplicate-count/binning path before a full end-to-end run.
+- Added compatibility guards and diagnostics in the vendored RTR-GS rasterizer for invalid projected Gaussian footprints in the reduced smoke setting.
+- Added a final sanitizer that zeros impossible per-Gaussian tile counts before prefix-sum buffer sizing while preserving the standard RTR-GS binning/rendering path for valid Gaussian splats.
+
+### [2026-06-12 04:00] - none
+- Preparing a one-hour GPU smoke submission to rebuild the patched rasterizer and test whether the reduced full RTR-GS pipeline now completes end-to-end.
+
+### [2026-06-12 04:20] - none
+- Audited the continuation workspace: implementation is the official RTR-GS method, evaluation is artifact-based and separated from `method/`, and no reproduced scores exist yet.
+- Fixed score aggregation so reproduced TensoIR metrics use the paper's `reference.json` experiment and method keys.
+- Preparing to submit the reduced full-pipeline smoke job again; milestone stays `none` until the method completes end-to-end.
+
+### [2026-06-12 04:12] - none
+- Job `8e3e80b9-187` reached RTR-GS GPU training, then failed in the rasterizer after CUB produced a corrupt prefix-sum offset over otherwise valid tile counts.
+- Patched the vendored RTR-GS rasterizer to recompute that same prefix sum on the host only when the source tile counts are valid and bounded.
+- Preparing a rebuilt CUDA-extension smoke submission; milestone stays `none` until the full method script completes.
+
+### [2026-06-12 04:26] - none
+- Job `96fda9c1-1f3` confirmed the prefix-sum recovery works during training and advanced stage-1 to about iteration 19/80 with PSNR around 21-22.
+- The run then failed in tile-range identification after sorted duplicate keys included an out-of-range tile id.
+- Patched duplicate-key initialization and tile-range bounds checks; preparing another rebuilt smoke submission.
+
+### [2026-06-12 04:47] - none
+- Job `94b7b8d4-b11` advanced stage-1 training to about iteration 42/80 with PSNR around 22, confirming the duplicate-key sentinel patch moved past the prior crash.
+- The run then failed inside the forward render kernel, likely from an invalid sorted Gaussian id reaching a Gaussian-array read or weight atomic.
+- Patched the render kernel to bounds-check point-list ids against `P`; preparing another rebuilt smoke submission.
+
+### [2026-06-12 05:03] - none
+- Job `07361757-931` moved past the guarded forward render path and failed at the first synchronized check after `BACKWARD::render`.
+- Patched the backward render kernel to receive `P` and skip malformed sorted Gaussian ids before per-Gaussian buffer reads and gradient atomics.
+- Preparing another rebuilt smoke submission; milestone remains `none` until `scripts/method.sh` completes end-to-end.
+
+</details>
+
 
 ---
 
