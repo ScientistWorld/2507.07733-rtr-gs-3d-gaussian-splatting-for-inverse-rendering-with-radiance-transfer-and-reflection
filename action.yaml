@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Relighting even/odd environment split; 4 train metrics and 4 test metrics for RTR-GS; held-out gap: PSNR -4.788 dB, SSIM -0.0374, LPIPS +0.00519, iterations unchanged at 300; aggregate NVS kept inactive because only one unsplittable metric file exists."
+notes: "Packaged the required BRDF lookup table and cleaned download.sh commented fetch lines; artifact URLs and validate.py pass."
