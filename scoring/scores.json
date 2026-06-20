@@ -3,11 +3,22 @@
     "nvs_object_level": {
       "results": {
         "RTR-GS": {
-          "tensoir_psnr": 29.2844748878479,
-          "tensoir_ssim": 0.8742891994118691,
-          "tensoir_lpips": 0.2019415332376957,
-          "training_time_hours": 0.004259824222988553,
-          "fps": 52.293638026537934,
+          "tensoir_psnr": 29.33925332069397,
+          "tensoir_ssim": 0.8743725219368935,
+          "tensoir_lpips": 0.20269743405282498,
+          "training_time_hours": 0.007661106189092001,
+          "fps": 42.96035856122573,
+          "training_iterations": 300
+        }
+      }
+    },
+    "relighting_object_level": {
+      "results": {
+        "RTR-GS": {
+          "tensoir_psnr": 27.906597974777224,
+          "tensoir_ssim": 0.8566465324759484,
+          "tensoir_lpips": 0.24456273314356805,
+          "relighting_envmaps": 5,
           "training_iterations": 300
         }
       }
