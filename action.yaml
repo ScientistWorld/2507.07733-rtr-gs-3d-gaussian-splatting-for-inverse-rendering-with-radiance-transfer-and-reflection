@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run bounded RTR-GS armadillo scoring attempt with 4k initialization: completed-scale 80 stage-1 iterations, 500 total stage-2 iterations, quarter-resolution images, and 16^3 occlusion grid."
+notes: "Run bounded RTR-GS armadillo scoring attempt using the debug-synchronized path that completed the smoke run: 5k initialization, 80 stage-1 iterations, 300 total stage-2 iterations, quarter-resolution images, and 16^3 occlusion grid."

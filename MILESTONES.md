@@ -73,5 +73,10 @@
 - Preparing a bounded scored run with 80 stage-1 iterations, 500 total stage-2 iterations, 4k initialization points, and the same occlusion baking/final evaluation flow.
 - Milestone remains `method_runs`; no new scored result was produced by the cancelled job.
 
+### [2026-06-20 03:50] - method_runs
+- Job `399f210a-aa8` was cancelled after the bounded 4k non-debug run stalled late in stage 1 around iteration 65-69.
+- The completed smoke run used `RTR_GS_DEBUG=1`, so the next submission restores that debug-synchronized runtime path and extends stage 2 to 300 iterations.
+- Milestone remains `method_runs`; no new scored result was produced by the cancelled job.
+
 ## Stop Justification
 - Not stopped. The current milestone is `method_runs`; the next job is a longer scored attempt toward `core_claim`.
