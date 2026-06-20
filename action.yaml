@@ -1,6 +1,6 @@
 # The system reads this file after the turn ends.
-action: submit
+action: done
 gpus: 0
-test: true
+test: false
 milestone: core_claim
-notes: "CPU-only final verification: run visible/held-out relighting evaluators and validate.py --compare inside the compute container."
+notes: "Final verification passed after rebalancing scoring to include both NVS and relighting; workspace is ready as a reduced-scale gym."

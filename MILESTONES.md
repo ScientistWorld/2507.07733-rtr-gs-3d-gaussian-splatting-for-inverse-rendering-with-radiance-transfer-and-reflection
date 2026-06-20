@@ -21,3 +21,8 @@
 - Job `4d5327e9-909` completed the self-contained reduced RTR-GS run, including two-stage training, occlusion baking, NVS evaluation, and TensoIR relighting over five environments.
 - Fixed score aggregation to omit the non-reference bookkeeping field `relighting_envmaps`.
 - `python validate.py --compare` now passes with artifact-derived NVS and relighting scores in `scoring/scores.json`.
+
+### [2026-06-20 05:10] - core_claim
+- Final verification confirmed the milestone is justified for a reduced-scale, single-object gym.
+- Rebalanced active scoring so reproduced NVS and relighting both affect future gym comparisons, while wall-clock time and FPS remain unscored context fields.
+- Verified download URLs, method/eval separation, train/test relighting slices, and `python validate.py --compare`.

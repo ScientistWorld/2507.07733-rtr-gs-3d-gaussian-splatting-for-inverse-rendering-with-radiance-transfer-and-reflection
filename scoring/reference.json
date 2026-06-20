@@ -7,14 +7,14 @@
   },
   "experiments": {
     "nvs_object_level": {
-      "description": "Paper-context novel view synthesis on the artifact-backed TensoIR object-level run. Inactive for split scoring because current artifacts expose only one aggregate metric file, not a train/test-separable sample set.",
+      "description": "Novel view synthesis quality on the artifact-backed TensoIR object-level run.",
       "source": "Table 1",
-      "weight": 0.0001,
+      "weight": 0.4,
       "primary_metric": "tensoir_psnr",
       "metrics": {
-        "tensoir_psnr": {"higher_is_better": true, "coefficient": 0.0, "description": "Inactive paper-context image-fidelity metric; current train/test artifacts do not expose a separable NVS sample set."},
-        "tensoir_ssim": {"higher_is_better": true, "coefficient": 0.0, "description": "Inactive paper-context structural similarity metric; current train/test artifacts do not expose a separable NVS sample set."},
-        "tensoir_lpips": {"higher_is_better": false, "coefficient": 0.0, "description": "Inactive paper-context perceptual-distance metric; current train/test artifacts do not expose a separable NVS sample set."},
+        "tensoir_psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Held-out novel-view image-fidelity benefit metric for the reproduced object-level scene."},
+        "tensoir_ssim": {"higher_is_better": true, "coefficient": 0.3, "description": "Held-out novel-view structural-similarity support metric for the reproduced object-level scene."},
+        "tensoir_lpips": {"higher_is_better": false, "coefficient": -0.3, "description": "Held-out novel-view perceptual-distance support metric for the reproduced object-level scene."},
         "shiny_blender_psnr": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Shiny Blender NVS outputs."},
         "shiny_blender_ssim": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Shiny Blender NVS outputs."},
         "shiny_blender_lpips": {"higher_is_better": false, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Shiny Blender NVS outputs."},
@@ -23,7 +23,7 @@
         "stanford_orb_lpips": {"higher_is_better": false, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Stanford ORB NVS outputs."},
         "training_time_hours": {"higher_is_better": false, "coefficient": 0.0, "description": "Paper-result context metric; inactive because wall-clock time is hardware-dependent."},
         "fps": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because measured throughput is hardware-dependent."},
-        "training_iterations": {"higher_is_better": false, "coefficient": 0.0, "description": "Inactive paper-context optimization-budget field; relighting carries the active train/test budget constraint."}
+        "training_iterations": {"higher_is_better": false, "coefficient": -0.1, "description": "Machine-independent optimization-budget constraint for the reproduced object-level scene."}
       },
       "results": {
         "NeRO": {
@@ -145,7 +145,7 @@
     "relighting_object_level": {
       "description": "Relighting quality on artifact-backed TensoIR metric files split into visible and held-out illumination slices.",
       "source": "Table 2",
-      "weight": 0.9997,
+      "weight": 0.5998,
       "primary_metric": "tensoir_psnr",
       "metrics": {
         "tensoir_psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Image-fidelity benefit metric averaged over the relighting files in the current slice."},

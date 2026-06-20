@@ -9,11 +9,11 @@ headline inverse-rendering comparison.
 - **Metric**: `tensoir_psnr` (higher is better)
 - **Supporting benefit metrics**: `tensoir_ssim` (higher is better) and
   `tensoir_lpips` (lower is better)
-- **Constraint metrics**: `training_iterations` and `training_time_hours`
-  should not be increased without reporting the change, and `fps` should not be
-  sacrificed to obtain reconstruction quality.
-- **How to run**: run `bash scripts/method.sh` to produce artifacts under a run
-  directory, then run `bash scripts/evaluate.sh <run_root> RTR-GS <object>`.
+- **Constraint metrics**: `training_iterations` should not be increased without
+  reporting the change. `training_time_hours` and `fps` are retained only as
+  hardware-dependent context fields, not scored optimization targets.
+- **How to run**: produce artifacts under a run directory, then run
+  `bash scripts/evaluate.sh <run_root> <method_name> <object>`.
 
 ## Primary: relighting_object_level
 
@@ -28,6 +28,5 @@ core inverse-rendering claim.
 - **Constraint metrics**: `training_iterations` should be reported so relighting
   gains cannot be obtained silently by scaling optimization far beyond the
   reproduced setting.
-- **How to run**: run `bash scripts/method.sh` with relighting enabled or
-  `bash scripts/reproduce.sh`; both finish by calling
-  `bash scripts/evaluate.sh <run_root> RTR-GS <object>`.
+- **How to run**: produce relighting artifacts under the same run directory,
+  then run `bash scripts/evaluate.sh <run_root> <method_name> <object>`.
