@@ -48,5 +48,10 @@
 - Patched `render_and_eval.py` so final rendering and mesh export apply the same image downscale rule as the training camera loader.
 - Preparing another reduced full-pipeline GPU smoke submission; milestone remains `none` until evaluation writes reproduced scores.
 
+### [2026-06-20 02:19] - none
+- Audited the resumed workspace and confirmed no post-patch job result exists yet; the latest completed job is still `845acf51-7a7`.
+- Replaced placeholder scoring target, experiment, constraint, and direction docs with entries for the `nvs_object_level` experiment that `scripts/evaluate.sh` writes.
+- Resubmitting the reduced full-pipeline smoke job with the render-resolution fix; milestone remains `none` until the method finishes and scores are written.
+
 ## Stop Justification
 - Completed at milestone `none`.

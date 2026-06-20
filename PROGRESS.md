@@ -18,13 +18,14 @@
 - Job `07361757-931` verified the forward render id guard moved execution into the backward pass, where the same malformed sorted Gaussian ids could still be dereferenced during gradient computation. The backward render kernel now receives `P`, treats ids outside `[0, P)` as invalid, and skips their per-Gaussian reads and gradient atomics.
 - Job `845acf51-7a7` completed reduced RTR-GS stage-1 hybrid training, occlusion baking, and stage-2 hybrid/PBR training, then failed during final rendering/evaluation. The failure was a resolution mismatch: `--resolution 4` trained and checkpointed 200x200 canonical rays, while `render_and_eval.py` built 800x800 test cameras directly from source PNGs. Final rendering now applies the same image downscale rule as training before constructing test cameras.
 - Continuation audit on 2026-06-12 found the implementation is the official RTR-GS algorithm rather than a surrogate, and the evaluator is independent from `method/`. No real `scores.json` exists yet.
+- Continuation audit on 2026-06-20 found the active job submission had not been consumed after the render-resolution fix, so no new results exist beyond job `845acf51-7a7`. The next submission reruns the same reduced full-pipeline smoke with the patched evaluation-camera scaling.
 
 ## Remaining
 
 - Rerun the reduced smoke job after the render-resolution fix and confirm `scripts/evaluate.sh` writes `scoring/scores.json`.
 - After `method_runs`, run a longer RTR-GS training job on armadillo to test the core NVS and inverse-rendering claim.
 - Enable relighting evaluation once `.hdr` environment maps or an equivalent verified local relighting set is available.
-- Add final scoring documentation files after reproduced scores exist.
+- Expand `scores.json` and `scoring/EXPERIMENTS.md` if later jobs add relighting, normal-estimation, or ablation experiments.
 
 ## Issues
 
@@ -71,7 +72,7 @@
      The test: could someone reading your code identify which algorithm from
      the paper you implemented? If not, you replaced the method. -->
 
-- Scale for the first submitted job only: the smoke run uses 300 stage-1 iterations, 450 total stage-2 iterations, diffuse transfer starting at 100 iterations, and a 32^3 occlusion grid. The paper uses 30k stage-1 iterations, 40k total iterations, diffuse transfer after 3k iterations, and a 128^3 occlusion grid. This first job is only to establish `method_runs`; it is not claimed as `core_claim`.
+- Scale for the current smoke job only: the smoke run uses 80 stage-1 iterations, 120 total stage-2 iterations, diffuse transfer starting at 20 iterations, a 16^3 occlusion grid, 5k random initialization points, and quarter-resolution images. The paper uses 30k stage-1 iterations, 40k total iterations, diffuse transfer after 3k iterations, a 128^3 occlusion grid, 100k random initialization points, and full-resolution images. This job is only to establish `method_runs`; it is not claimed as `core_claim`.
 - Additional smoke-only scale controls after the rasterizer binning crash: the next test regenerates the synthetic initialization with 5k random points instead of the paper default 100k and loads images with `--resolution 4` instead of full resolution. These controls are disabled by default in `scripts/method.sh`; they are only used for the current runtime smoke test and do not replace the RTR-GS algorithm.
 - Local compatibility patch to the vendored RTR-GS rasterizer: the duplicate key/value emission kernel now receives the allocated duplicate count and avoids out-of-range writes if preprocessing produces a pathological first-iteration mismatch. For valid RTR-GS prefix sums this branch is not taken and the algorithmic binning/sorting/rendering procedure is unchanged.
 - Additional local compatibility patch to the vendored RTR-GS rasterizer: non-finite or invalid projected covariance footprints are skipped and screen radii are capped to the image extent before tile counting. This preserves the paper's Gaussian splatting/radiance-transfer procedure for valid Gaussians while preventing invalid optimizer states from producing impossible buffer sizes in the scaled smoke environment.
