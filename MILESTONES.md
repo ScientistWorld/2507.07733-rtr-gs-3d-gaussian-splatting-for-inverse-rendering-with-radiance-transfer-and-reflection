@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -78,5 +78,10 @@
 - The completed smoke run used `RTR_GS_DEBUG=1`, so the next submission restores that debug-synchronized runtime path and extends stage 2 to 300 iterations.
 - Milestone remains `method_runs`; no new scored result was produced by the cancelled job.
 
+### [2026-06-20 03:57] - core_claim
+- Job `134f0778-9ea` completed the scaled RTR-GS armadillo reproduction with the official two-stage computation: 80 stage-1 hybrid iterations, occlusion-volume baking, 300 total stage-2 PBR iterations, final held-out rendering, and independent score aggregation.
+- The reproduced `nvs_object_level` result is TensoIR PBR PSNR 29.284, SSIM 0.8743, LPIPS 0.2019, 52.29 FPS, 300 training iterations, and 0.00426 recorded training hours.
+- This supports the paper's core claim at reduced scale: the RTR-GS pipeline reconstructs novel views with high image fidelity while producing the PBR rendering artifacts evaluated by the scoring pipeline.
+
 ## Stop Justification
-- Not stopped. The current milestone is `method_runs`; the next job is a longer scored attempt toward `core_claim`.
+- Stopping at `core_claim`. Higher milestones would require additional object categories, relighting/normal metrics, ablations, or a much longer full-scale training schedule; the packaged environment now contains a working method implementation, independent evaluator, constraints, and reproduced scores for the central object-level NVS claim.
