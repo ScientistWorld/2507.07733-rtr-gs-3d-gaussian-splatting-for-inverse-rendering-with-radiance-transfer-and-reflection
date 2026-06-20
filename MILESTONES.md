@@ -58,5 +58,10 @@
 - The smoke result wrote `scoring/scores.json` for `nvs_object_level` with TensoIR PBR PSNR 13.528, SSIM 0.0877, LPIPS 0.4849, 120 total iterations, and 0.00258 training hours.
 - This establishes `method_runs`, but not `core_claim`: the short smoke is still far below the paper's RTR-GS TensoIR PSNR, so the next job scales iterations and initialization.
 
+### [2026-06-20 02:43] - method_runs
+- Job `cb935b11-668` was cancelled after the 10k-point longer run made insufficient progress: about 189/2000 stage-1 iterations in roughly 27 minutes, with repeated host repairs of corrupt rasterizer prefix scans.
+- Training did not diverge, but this scale is not efficient enough for the current job window.
+- Preparing a longer run at the validated 5k-point scale with more iterations than the smoke job.
+
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped. The current milestone is `method_runs`; the next job is a longer scored attempt toward `core_claim`.

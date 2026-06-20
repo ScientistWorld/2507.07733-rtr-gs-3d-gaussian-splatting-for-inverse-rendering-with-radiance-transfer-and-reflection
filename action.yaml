@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Longer reduced-resolution RTR-GS armadillo run: 2000 stage-1 iterations, 4000 total stage-2 iterations, 10k initialization points, and 32^3 occlusion grid to push toward the core NVS/PBR claim."
+notes: "Retry longer RTR-GS armadillo run at the stable 5k-point reduced scale: 500 stage-1 iterations, 1000 total stage-2 iterations, quarter-resolution images, and 16^3 occlusion grid."
