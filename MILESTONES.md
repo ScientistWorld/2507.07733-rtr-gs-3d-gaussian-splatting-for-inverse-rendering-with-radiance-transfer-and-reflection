@@ -16,4 +16,3 @@
 
 ## Stop Justification
 - Completed at milestone `core_claim`.
-- Further expansion would require another large scene download and additional GPU time; prior scale-up attempts showed long stalls in the reduced CUDA rasterizer path, so the reusable core environment is the best stable stopping point.
