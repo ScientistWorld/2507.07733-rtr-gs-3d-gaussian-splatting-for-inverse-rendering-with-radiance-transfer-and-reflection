@@ -35,6 +35,29 @@ def load_json_config(json_file):
     return load_dict
 
 
+def resize_eval_image(image: np.ndarray, resolution_arg: int) -> np.ndarray:
+    """Match render-time image resolution to the training camera loader."""
+    if resolution_arg == 1:
+        return image
+
+    orig_h, orig_w = image.shape[:2]
+    if resolution_arg in [2, 4, 8]:
+        scale = resolution_arg
+    elif resolution_arg == -1:
+        scale = orig_w / 1600 if orig_w > 1600 else 1
+    else:
+        scale = orig_w / resolution_arg
+
+    if scale == 1:
+        return image
+
+    new_h = max(1, int(orig_h / scale))
+    new_w = max(1, int(orig_w / scale))
+    tensor = torch.from_numpy(image).float().permute(2, 0, 1)
+    resized = torchvision.transforms.Resize((new_h, new_w), antialias=True)(tensor)
+    return resized.permute(1, 2, 0).numpy()
+
+
 @torch.no_grad()
 def extract_mesh_unbounded(depthmaps, rgbmaps, viewpoint_stack, points, center, radius, resolution=1024):
     """
@@ -386,7 +409,7 @@ def exported_mesh(gaussians, render_fn, pipe, background, opt, pbr_kwargs, frame
             R = np.transpose(w2c[:3, :3])  # R is stored transposed due to 'glm' in CUDA code
             T = w2c[:3, 3]
 
-            image_rgba = load_img_rgb(image_path)
+            image_rgba = resize_eval_image(load_img_rgb(image_path), args.resolution)
             image = image_rgba[..., :3]
 
             H = image.shape[0]
@@ -463,7 +486,7 @@ def eval_render(gaussians, render_fn, pipe, background, opt, pbr_kwargs, frames,
             T = w2c[:3, 3]
 
             
-            image_rgba = load_img_rgb(image_path)
+            image_rgba = resize_eval_image(load_img_rgb(image_path), args.resolution)
             image = image_rgba[..., :3]
             mask = image_rgba[..., 3:]
 

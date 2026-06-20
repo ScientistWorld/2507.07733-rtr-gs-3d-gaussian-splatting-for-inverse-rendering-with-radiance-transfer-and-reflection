@@ -43,5 +43,10 @@
 - Patched the backward render kernel to receive `P` and skip malformed sorted Gaussian ids before per-Gaussian buffer reads and gradient atomics.
 - Preparing another rebuilt smoke submission; milestone remains `none` until `scripts/method.sh` completes end-to-end.
 
+### [2026-06-20 02:01] - none
+- Job `845acf51-7a7` completed reduced RTR-GS stage-1 training, occlusion baking, and stage-2 PBR training, then failed during final test rendering because render-time test cameras stayed at full PNG resolution while the smoke run's canonical rays were trained at quarter resolution.
+- Patched `render_and_eval.py` so final rendering and mesh export apply the same image downscale rule as the training camera loader.
+- Preparing another reduced full-pipeline GPU smoke submission; milestone remains `none` until evaluation writes reproduced scores.
+
 ## Stop Justification
 - Completed at milestone `none`.

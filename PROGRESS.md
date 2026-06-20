@@ -16,11 +16,12 @@
 - Job `96fda9c1-1f3` verified that prefix-sum recovery advances training beyond the previous failure: RTR-GS recovered multiple corrupt scans, continued stage-1 optimization to about iteration 19/80, and reached PSNR around 21-22 before failing in tile-range identification. The rasterizer now initializes duplicate-key buffers with an invalid-tile sentinel and guards range writes so under-emitted degenerate duplicate slots cannot index outside the tile grid.
 - Job `94b7b8d4-b11` verified the duplicate-key guard advances training further: RTR-GS reached about iteration 42/80 with PSNR around 22 before failing inside the forward render kernel with an unsupported global/shared address-space operation. The render kernel now receives `P` and validates every sorted `point_list` id before reading Gaussian arrays or atomically accumulating weights.
 - Job `07361757-931` verified the forward render id guard moved execution into the backward pass, where the same malformed sorted Gaussian ids could still be dereferenced during gradient computation. The backward render kernel now receives `P`, treats ids outside `[0, P)` as invalid, and skips their per-Gaussian reads and gradient atomics.
+- Job `845acf51-7a7` completed reduced RTR-GS stage-1 hybrid training, occlusion baking, and stage-2 hybrid/PBR training, then failed during final rendering/evaluation. The failure was a resolution mismatch: `--resolution 4` trained and checkpointed 200x200 canonical rays, while `render_and_eval.py` built 800x800 test cameras directly from source PNGs. Final rendering now applies the same image downscale rule as training before constructing test cameras.
 - Continuation audit on 2026-06-12 found the implementation is the official RTR-GS algorithm rather than a surrogate, and the evaluator is independent from `method/`. No real `scores.json` exists yet.
 
 ## Remaining
 
-- Run the smoke job and fix any remaining container/runtime issues.
+- Rerun the reduced smoke job after the render-resolution fix and confirm `scripts/evaluate.sh` writes `scoring/scores.json`.
 - After `method_runs`, run a longer RTR-GS training job on armadillo to test the core NVS and inverse-rendering claim.
 - Enable relighting evaluation once `.hdr` environment maps or an equivalent verified local relighting set is available.
 - Add final scoring documentation files after reproduced scores exist.
@@ -49,6 +50,7 @@
 - Job `96fda9c1-1f3` reached iteration 19 and then failed at `identifyTileRanges`, which indicates at least one sorted key had a tile id outside `ranges` even though duplicate emission and radix sort had completed. Duplicate-key arrays are now initialized with a sentinel invalid tile before emission, and `identifyTileRanges` closes the previous valid tile range and skips invalid keys instead of writing out of bounds.
 - Job `94b7b8d4-b11` reached iteration 42 and then failed in `FORWARD::render` at the first synchronized check after the render kernel. The most likely remaining invalid access is a malformed `point_list` value surviving into a valid tile range; the kernel now treats any id outside `[0, P)` as transparent and skips all Gaussian-array reads and weight accumulation for that entry.
 - Job `07361757-931` reached the backward pass after the forward render guard and then failed at the synchronized `BACKWARD::render` check. The backward render kernel now mirrors the point-list id guard before loading Gaussian color, feature, depth, opacity, or conic state and before issuing gradient atomics.
+- Job `845acf51-7a7` completed both training stages and failed in `render_and_eval.py` when reshaping 200x200 canonical rays into an 800x800 test image. Evaluation images now follow the same `--resolution` scaling rule as training images.
 
 ## Deviations from Paper
 
@@ -80,3 +82,4 @@
 - Additional local compatibility patch to the vendored RTR-GS rasterizer: duplicate-key buffers are initialized with an invalid-tile sentinel and the tile-range kernel bounds-checks tile ids. This excludes any unfilled duplicate slots caused by degenerate projected footprints without changing valid RTR-GS key emission or sorted tile rendering.
 - Additional local compatibility patch to the vendored RTR-GS rasterizer: the forward render kernel bounds-checks sorted Gaussian ids against `P` before reading Gaussian data or atomically accumulating per-Gaussian weights. Valid splats are rendered identically; malformed residual entries from degenerate reduced-scale binning are ignored.
 - Additional local compatibility patch to the vendored RTR-GS rasterizer: the backward render kernel applies the same sorted Gaussian id bounds check before reading Gaussian state or writing per-Gaussian gradients. Valid splats use the same gradient computation; malformed residual entries from degenerate reduced-scale binning are ignored.
+- Evaluation-resolution compatibility patch for reduced-scale runs: `render_and_eval.py` now downsamples test images with the same `--resolution` rule used by the training camera loader before constructing evaluation cameras. This preserves the paper's rendering and metrics at full resolution while allowing reduced smoke runs to use matching canonical-ray dimensions.
