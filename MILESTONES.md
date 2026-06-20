@@ -68,5 +68,10 @@
 - The corrupt scan offsets consistently started just past the 4096-point boundary, so the next submission uses 4k initialization points with the same two-stage RTR-GS pipeline.
 - Milestone remains `method_runs` until a longer scored run supports the core NVS/PBR claim.
 
+### [2026-06-20 03:28] - method_runs
+- Job `6e73e65e-bc5` showed that 4k initialization avoids repeated prefix-scan recovery, but the longer 500-iteration stage-1 schedule stalled after diffuse transfer began near iteration 100.
+- Preparing a bounded scored run with 80 stage-1 iterations, 500 total stage-2 iterations, 4k initialization points, and the same occlusion baking/final evaluation flow.
+- Milestone remains `method_runs`; no new scored result was produced by the cancelled job.
+
 ## Stop Justification
 - Not stopped. The current milestone is `method_runs`; the next job is a longer scored attempt toward `core_claim`.

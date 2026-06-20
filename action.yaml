@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry longer RTR-GS armadillo run with 4k initialization points to avoid the observed >4096 prefix-scan stalls: 500 stage-1 iterations, 1000 total stage-2 iterations, quarter-resolution images, and 16^3 occlusion grid."
+notes: "Run bounded RTR-GS armadillo scoring attempt with 4k initialization: completed-scale 80 stage-1 iterations, 500 total stage-2 iterations, quarter-resolution images, and 16^3 occlusion grid."
