@@ -1,9 +1,6 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: done
+# The system reads this file after the turn ends.
+action: submit
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Improvements: balanced relighting split with even/odd held-out files; removed hardware-dependent wall-clock/FPS active scoring while keeping zero-coefficient context definitions for validation; aligned active reference metrics with artifact-backed train/test outputs; documented residual NVS aggregate limitation. Validation: python validate.py passes."
+notes: "Run CPU-only split scoring on frozen final artifacts; active train/test metric is relighting even/odd environment split; aggregate NVS is inactive because only a single unsplittable metric file exists."

@@ -1,0 +1,11 @@
+{
+  "slice": "train",
+  "split": "relighting_metric_files_sorted_even_indices",
+  "artifact_level_experiments": [],
+  "methods": [
+    {
+      "method_name": "RTR-GS",
+      "run_root": "outputs/rtr_gs_core_claim/tensoir/armadillo"
+    }
+  ]
+}

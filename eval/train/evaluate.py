@@ -40,11 +40,7 @@ def discover_run_roots(outputs_root: Path, object_name: str | None) -> list[Path
         run_root = stage2.parent
         if object_name and run_root.name != object_name:
             continue
-        if (
-            (stage2 / "metrics_eval_test.txt").exists()
-            or (stage2 / "eval" / "eval.txt").exists()
-            or any((stage2 / "test_rli").glob("metric_*.txt"))
-        ):
+        if any((stage2 / "test_rli").glob("metric_*.txt")):
             roots.append(run_root)
     return roots
 
@@ -72,6 +68,20 @@ def unique_method_name(name: str, run_root: Path, used: set[str]) -> str:
     return candidate
 
 
+def method_names_from_scores(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    data = json.loads(path.read_text())
+    names: list[str] = []
+    seen: set[str] = set()
+    for payload in data.get("experiments", {}).values():
+        for method_name in payload.get("results", {}).keys():
+            if method_name not in seen:
+                names.append(method_name)
+                seen.add(method_name)
+    return names
+
+
 def infer_stage2_iters(run_root: Path) -> int | None:
     checkpoint_dir = run_root / "stage2" / "checkpoint"
     if not checkpoint_dir.exists():
@@ -96,28 +106,8 @@ def aggregate_run(
     stage1_iters: int | None,
     stage2_iters: int | None,
 ) -> dict[str, dict[str, float | int]]:
-    stage2 = run_root / "stage2"
-    eval_metrics = read_metrics(stage2 / "metrics_eval_test.txt")
-    if not eval_metrics:
-        eval_metrics = read_metrics(stage2 / "eval" / "eval.txt")
-
     inferred_stage2_iters = stage2_iters if stage2_iters is not None else infer_stage2_iters(run_root)
     scores: dict[str, dict[str, float | int]] = {}
-
-    nvs: dict[str, float | int] = {}
-    if "psnr_pbr" in eval_metrics:
-        nvs["tensoir_psnr"] = eval_metrics["psnr_pbr"]
-        nvs["tensoir_ssim"] = eval_metrics.get("ssim_pbr", 0.0)
-        nvs["tensoir_lpips"] = eval_metrics.get("lpips_pbr", 0.0)
-    elif "psnr" in eval_metrics:
-        nvs["tensoir_psnr"] = eval_metrics["psnr"]
-        nvs["tensoir_ssim"] = eval_metrics.get("ssim", 0.0)
-        nvs["tensoir_lpips"] = eval_metrics.get("lpips", 0.0)
-
-    if inferred_stage2_iters is not None:
-        nvs["training_iterations"] = inferred_stage2_iters
-    if nvs:
-        scores["nvs_object_level"] = nvs
 
     relight_metrics = [
         metrics
@@ -150,6 +140,10 @@ def build_run_specs(args: argparse.Namespace) -> list[tuple[Path, str]]:
     if not run_roots:
         raise SystemExit(f"No evaluable run roots found under {outputs_root}")
 
+    score_method_names = method_names_from_scores(Path(args.source_scores))
+    if len(run_roots) == 1 and len(score_method_names) == 1:
+        return [(run_roots[0], score_method_names[0])]
+
     used: set[str] = set()
     specs: list[tuple[Path, str]] = []
     for run_root in run_roots:
@@ -166,6 +160,7 @@ def main() -> None:
     parser.add_argument("--outputs-root", default="outputs")
     parser.add_argument("--scores", default="scoring/scores_train.json")
     parser.add_argument("--manifest", default="scoring/scores_train_runs.json")
+    parser.add_argument("--source-scores", default="scoring/scores.json")
     parser.add_argument("--stage1-iters", type=int, default=None)
     parser.add_argument("--stage2-iters", type=int, default=None)
     args = parser.parse_args()
@@ -187,7 +182,7 @@ def main() -> None:
     manifest = {
         "slice": "train",
         "split": "relighting_metric_files_sorted_even_indices",
-        "artifact_level_experiments": ["nvs_object_level"],
+        "artifact_level_experiments": [],
         "methods": manifest_methods,
     }
     manifest_output = Path(args.manifest)

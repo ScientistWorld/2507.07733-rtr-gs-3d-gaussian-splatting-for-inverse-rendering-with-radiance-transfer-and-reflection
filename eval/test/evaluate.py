@@ -40,11 +40,7 @@ def discover_run_roots(outputs_root: Path, object_name: str | None) -> list[Path
         run_root = stage2.parent
         if object_name and run_root.name != object_name:
             continue
-        if (
-            (stage2 / "metrics_eval_test.txt").exists()
-            or (stage2 / "eval" / "eval.txt").exists()
-            or any((stage2 / "test_rli").glob("metric_*.txt"))
-        ):
+        if any((stage2 / "test_rli").glob("metric_*.txt")):
             roots.append(run_root)
     return roots
 
@@ -72,6 +68,20 @@ def unique_method_name(name: str, run_root: Path, used: set[str]) -> str:
     return candidate
 
 
+def method_names_from_scores(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    data = json.loads(path.read_text())
+    names: list[str] = []
+    seen: set[str] = set()
+    for payload in data.get("experiments", {}).values():
+        for method_name in payload.get("results", {}).keys():
+            if method_name not in seen:
+                names.append(method_name)
+                seen.add(method_name)
+    return names
+
+
 def infer_stage2_iters(run_root: Path) -> int | None:
     checkpoint_dir = run_root / "stage2" / "checkpoint"
     if not checkpoint_dir.exists():
@@ -96,28 +106,8 @@ def aggregate_run(
     stage1_iters: int | None,
     stage2_iters: int | None,
 ) -> dict[str, dict[str, float | int]]:
-    stage2 = run_root / "stage2"
-    eval_metrics = read_metrics(stage2 / "metrics_eval_test.txt")
-    if not eval_metrics:
-        eval_metrics = read_metrics(stage2 / "eval" / "eval.txt")
-
     inferred_stage2_iters = stage2_iters if stage2_iters is not None else infer_stage2_iters(run_root)
     scores: dict[str, dict[str, float | int]] = {}
-
-    nvs: dict[str, float | int] = {}
-    if "psnr_pbr" in eval_metrics:
-        nvs["tensoir_psnr"] = eval_metrics["psnr_pbr"]
-        nvs["tensoir_ssim"] = eval_metrics.get("ssim_pbr", 0.0)
-        nvs["tensoir_lpips"] = eval_metrics.get("lpips_pbr", 0.0)
-    elif "psnr" in eval_metrics:
-        nvs["tensoir_psnr"] = eval_metrics["psnr"]
-        nvs["tensoir_ssim"] = eval_metrics.get("ssim", 0.0)
-        nvs["tensoir_lpips"] = eval_metrics.get("lpips", 0.0)
-
-    if inferred_stage2_iters is not None:
-        nvs["training_iterations"] = inferred_stage2_iters
-    if nvs:
-        scores["nvs_object_level"] = nvs
 
     relight_metrics = [
         metrics
@@ -162,9 +152,16 @@ def run_specs_from_manifest(path: Path) -> list[tuple[Path, str]]:
 
 def build_scanned_specs(args: argparse.Namespace, train_methods: set[str]) -> list[tuple[Path, str]]:
     outputs_root = Path(args.outputs_root)
+    run_roots = discover_run_roots(outputs_root, args.pos_object)
+    score_method_names = method_names_from_scores(Path(args.source_scores))
+    if len(run_roots) == 1 and len(score_method_names) == 1:
+        method_name = score_method_names[0]
+        if not train_methods or method_name in train_methods:
+            return [(run_roots[0], method_name)]
+
     used: set[str] = set()
     specs: list[tuple[Path, str]] = []
-    for run_root in discover_run_roots(outputs_root, args.pos_object):
+    for run_root in run_roots:
         method_name = unique_method_name(infer_method_name(run_root, outputs_root), run_root, used)
         if not train_methods or method_name in train_methods:
             specs.append((run_root, method_name))
@@ -234,6 +231,7 @@ def main() -> None:
     parser.add_argument("--manifest", default="scoring/scores_test_runs.json")
     parser.add_argument("--train-scores", default="scoring/scores_train.json")
     parser.add_argument("--train-manifest", default="scoring/scores_train_runs.json")
+    parser.add_argument("--source-scores", default="scoring/scores.json")
     parser.add_argument("--stage1-iters", type=int, default=None)
     parser.add_argument("--stage2-iters", type=int, default=None)
     args = parser.parse_args()
@@ -261,7 +259,7 @@ def main() -> None:
     manifest = {
         "slice": "test",
         "split": "relighting_metric_files_sorted_odd_indices",
-        "artifact_level_experiments": ["nvs_object_level"],
+        "artifact_level_experiments": [],
         "methods": manifest_methods,
     }
     manifest_output = Path(args.manifest)
