@@ -5,4 +5,4 @@ action: done
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Reproduced the core RTR-GS claim on TensoIR armadillo with the official two-stage method at reduced scale; validation passes and scores.json records PSNR/SSIM/LPIPS plus resource constraints."
+notes: "Continuation audit restored core_claim: RTR-GS implementation is real, evaluate.sh independently regenerated scores from artifacts, and validate.py --compare passes."
