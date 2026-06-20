@@ -15,18 +15,18 @@ cd /home/user
 
 # Longer reduced-resolution RTR-GS run. This still executes the paper's
 # official two-stage procedure: hybrid rendering, occlusion baking, and
-# PBR decomposition. The cancelled 10k-point run repeatedly hit expensive
-# prefix-scan recoveries, so this pushes iterations using the 5k-point scale
-# that completed the full pipeline reliably.
+# PBR decomposition. The 5k/10k attempts repeatedly hit corrupt prefix scans
+# just past power-of-two point-count boundaries, so this keeps the longer
+# iteration schedule but initializes below 4096 points.
 OBJECT_NAME=armadillo \
 STAGE1_ITERS=500 \
 STAGE2_ITERS=1000 \
 DIFFUSE_ITERATION=100 \
 OCCLUSION_RES=16 \
-RTR_GS_SYNTHETIC_INIT_POINTS=5000 \
+RTR_GS_SYNTHETIC_INIT_POINTS=4000 \
 RTR_GS_RESOLUTION=4 \
 RUN_RELIGHTING=0 \
 CLEAN_RUN_ROOT=1 \
 RTR_GS_DEBUG=0 \
-RUN_ROOT=outputs/rtr_gs_core_5k/tensoir/armadillo \
+RUN_ROOT=outputs/rtr_gs_core_4k/tensoir/armadillo \
   bash scripts/method.sh

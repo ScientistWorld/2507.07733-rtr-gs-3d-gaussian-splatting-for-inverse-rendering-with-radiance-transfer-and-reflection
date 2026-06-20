@@ -63,5 +63,10 @@
 - Training did not diverge, but this scale is not efficient enough for the current job window.
 - Preparing a longer run at the validated 5k-point scale with more iterations than the smoke job.
 
+### [2026-06-20 03:06] - method_runs
+- Job `2a71922b-3b1` was cancelled after the 5k-point longer run reached only about 72/500 stage-1 iterations in the progress window and showed long stalls after repeated prefix-scan repairs.
+- The corrupt scan offsets consistently started just past the 4096-point boundary, so the next submission uses 4k initialization points with the same two-stage RTR-GS pipeline.
+- Milestone remains `method_runs` until a longer scored run supports the core NVS/PBR claim.
+
 ## Stop Justification
 - Not stopped. The current milestone is `method_runs`; the next job is a longer scored attempt toward `core_claim`.
