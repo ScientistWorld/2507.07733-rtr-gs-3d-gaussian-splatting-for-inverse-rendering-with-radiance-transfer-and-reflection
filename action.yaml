@@ -1,6 +1,6 @@
 # The system reads this file after the turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Run CPU-only split scoring on frozen final artifacts; active train/test metric is relighting even/odd environment split; aggregate NVS is inactive because only a single unsplittable metric file exists."
+notes: "Relighting even/odd environment split; 4 train metrics and 4 test metrics for RTR-GS; held-out gap: PSNR -4.788 dB, SSIM -0.0374, LPIPS +0.00519, iterations unchanged at 300; aggregate NVS kept inactive because only one unsplittable metric file exists."
