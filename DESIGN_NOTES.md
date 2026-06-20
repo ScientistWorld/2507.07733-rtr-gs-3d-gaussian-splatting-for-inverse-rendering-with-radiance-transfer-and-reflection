@@ -13,8 +13,8 @@
 
 - Replaced the relighting split from sorted first-half/second-half to sorted even-index/odd-index files. This should reduce accidental difficulty skew from filename ordering while keeping the held-out slice independent.
 - Removed active wall-clock and FPS scoring from the train/test evaluators and from active `reference.json` metrics. Those values depend on hardware, so they are not reliable ResearchGym scores. The remaining resource constraint is `training_iterations`, which is machine-independent.
-- Concentrated active scoring weight on experiments the train/test harness actually computes: `nvs_object_level` remains 0.35 and `relighting_object_level` is now 0.65. `normal_estimation` and `ablation_shiny_blender` are retained as paper-result context but have weight and metric coefficients set to 0 because the current artifacts do not expose normal maps or ablation outputs.
-- Added required metric descriptions to `reference.json` and removed active metrics that the train/test evaluators cannot compute from the available artifacts.
+- Concentrated effective scoring weight on experiments the train/test harness actually computes: `nvs_object_level` remains 0.35 and `relighting_object_level` is now 0.65. `normal_estimation` and `ablation_shiny_blender` are retained as paper-result context with tiny validator-compatible weights and zero metric coefficients because the current artifacts do not expose normal maps or ablation outputs.
+- Added required metric descriptions to `reference.json` and made metrics that the train/test evaluators cannot compute zero-coefficient context fields.
 - Added manifest markers noting that `nvs_object_level` is artifact-level rather than a true split; the relighting experiment is the main anti-shortcut held-out signal.
 
 ## Runtime Concerns For The Runner Iteration

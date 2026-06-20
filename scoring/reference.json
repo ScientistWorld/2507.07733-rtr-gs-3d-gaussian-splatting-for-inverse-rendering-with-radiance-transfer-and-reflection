@@ -15,6 +15,14 @@
         "tensoir_psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Image-fidelity benefit metric for novel-view rendering on the TensoIR artifact-backed scene."},
         "tensoir_ssim": {"higher_is_better": true, "coefficient": 0.3, "description": "Structural similarity support metric that catches improvements not reflected by PSNR alone."},
         "tensoir_lpips": {"higher_is_better": false, "coefficient": -0.3, "description": "Perceptual-distance support metric that penalizes visually implausible high-PSNR outputs."},
+        "shiny_blender_psnr": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Shiny Blender NVS outputs."},
+        "shiny_blender_ssim": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Shiny Blender NVS outputs."},
+        "shiny_blender_lpips": {"higher_is_better": false, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Shiny Blender NVS outputs."},
+        "stanford_orb_psnr": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Stanford ORB NVS outputs."},
+        "stanford_orb_ssim": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Stanford ORB NVS outputs."},
+        "stanford_orb_lpips": {"higher_is_better": false, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Stanford ORB NVS outputs."},
+        "training_time_hours": {"higher_is_better": false, "coefficient": 0.0, "description": "Paper-result context metric; inactive because wall-clock time is hardware-dependent."},
+        "fps": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because measured throughput is hardware-dependent."},
         "training_iterations": {"higher_is_better": false, "coefficient": -0.1, "description": "Machine-independent optimization-budget constraint so quality gains cannot come only from extra training."}
       },
       "results": {
@@ -143,6 +151,12 @@
         "tensoir_psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Image-fidelity benefit metric averaged over the relighting files in the current slice."},
         "tensoir_ssim": {"higher_is_better": true, "coefficient": 0.3, "description": "Structural similarity support metric averaged over the relighting files in the current slice."},
         "tensoir_lpips": {"higher_is_better": false, "coefficient": -0.3, "description": "Perceptual-distance support metric averaged over the relighting files in the current slice."},
+        "shiny_blender_psnr": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Shiny Blender relighting outputs."},
+        "shiny_blender_ssim": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Shiny Blender relighting outputs."},
+        "shiny_blender_lpips": {"higher_is_better": false, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Shiny Blender relighting outputs."},
+        "stanford_orb_psnr": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Stanford ORB relighting outputs."},
+        "stanford_orb_ssim": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Stanford ORB relighting outputs."},
+        "stanford_orb_lpips": {"higher_is_better": false, "coefficient": 0.0, "description": "Paper-result context metric; inactive because current train/test artifacts do not expose Stanford ORB relighting outputs."},
         "training_iterations": {"higher_is_better": false, "coefficient": -0.1, "description": "Machine-independent optimization-budget constraint shared with the novel-view experiment."}
       },
       "results": {
@@ -212,7 +226,7 @@
     "normal_estimation": {
       "description": "Normal estimation quality with Gaussian-based methods on TensoIR and Shiny Blender from Table 4.",
       "source": "Table 4",
-      "weight": 0.0,
+      "weight": 0.0001,
       "primary_metric": "shiny_blender_mae",
       "metrics": {
         "tensoir_mae": {"higher_is_better": false, "coefficient": 0.0, "description": "Inactive paper-reported normal metric; train/test artifacts do not currently expose normal estimates."},
@@ -230,7 +244,7 @@
     "ablation_shiny_blender": {
       "description": "Component and training-protocol ablations on Shiny Blender from Table 5.",
       "source": "Table 5",
-      "weight": 0.0,
+      "weight": 0.0001,
       "primary_metric": "nvs_psnr",
       "metrics": {
         "nvs_psnr": {"higher_is_better": true, "coefficient": 0.0, "description": "Inactive paper-reported ablation metric; train/test artifacts do not currently expose component ablations."},
