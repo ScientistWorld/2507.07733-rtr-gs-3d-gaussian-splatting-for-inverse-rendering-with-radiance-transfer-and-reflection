@@ -1,6 +1,6 @@
 # The system reads this file after the turn ends.
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim
-notes: "Packaged the required BRDF lookup table and cleaned download.sh commented fetch lines; artifact URLs and validate.py pass."
+notes: "CPU-only final verification: run visible/held-out relighting evaluators and validate.py --compare inside the compute container."
