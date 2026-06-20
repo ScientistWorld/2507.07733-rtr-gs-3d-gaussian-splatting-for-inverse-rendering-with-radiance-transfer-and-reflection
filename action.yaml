@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Rerun the reduced armadillo full-pipeline smoke test after fixing render/eval resolution scaling."
+notes: "Post-audit rerun of the reduced armadillo full-pipeline smoke test after the render/eval resolution-scaling fix."
