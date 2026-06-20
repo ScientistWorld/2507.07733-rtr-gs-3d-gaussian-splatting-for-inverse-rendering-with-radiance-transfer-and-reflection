@@ -1,9 +1,5 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
 Given posed multi-view images of an object or scene under fixed unknown illumination, can a system recover a representation that supports accurate novel view synthesis, physically credible relighting under new environment maps, high-quality surface normals, and useful material-light decomposition, including for highly reflective surfaces?

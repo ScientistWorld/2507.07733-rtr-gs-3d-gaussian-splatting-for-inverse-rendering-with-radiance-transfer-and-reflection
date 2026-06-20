@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Re-audited paper method, job logs, scores, and validation. Reduced-scale RTR-GS core claim is reproduced with artifact-derived NVS and relighting metrics; python validate.py --compare passes."
+notes: "Final verification passed after method-agnostic documentation cleanup; reduced-scale RTR-GS core claim remains valid and validators pass."

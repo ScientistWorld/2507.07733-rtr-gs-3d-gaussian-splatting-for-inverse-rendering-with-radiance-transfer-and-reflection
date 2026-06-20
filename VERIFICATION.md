@@ -10,28 +10,23 @@ but it preserves the paper's two-stage training and evaluation procedure.
 
 ## Issues Found
 
-- **Critical, fixed:** `scoring/reference.json` included reproduced NVS scores
-  but assigned the NVS experiment effectively zero weight and zero coefficients.
-  That would have made future gym scoring almost entirely relighting-only,
-  despite NVS being part of the core claim.
-- **Minor, fixed:** Method-agnostic documentation treated wall-clock training
-  time and FPS as optimization metrics. These are hardware-dependent and should
-  be context fields only.
-- **Minor, fixed:** `scoring/TARGETS.md` used the reproduced method name in
-  example evaluator commands instead of a generic method identifier.
+- **Minor, fixed:** `scoring/DIRECTION.md` and `scoring/CONSTRAINTS.md`
+  exposed representation-specific wording in high-level guidance that should
+  remain suitable for from-scratch scientist agents.
+- **Cosmetic, fixed:** `briefing/problem.md` still contained template prompt
+  text above the actual problem definition.
+- **Pre-existing unrelated worktree noise, not changed:** `README.md`,
+  `manifest.json`, and `trajectory/` entries were already dirty before this
+  verification pass. They are outside the reproduction gym artifacts reviewed
+  here.
 
 ## Fixes Applied
 
-- Rebalanced scored experiment weights to 40% NVS and 60% relighting, leaving
-  unreproduced normal-estimation and ablation experiments as near-zero paper
-  context.
-- Activated NVS PSNR, SSIM, LPIPS, and training-iteration coefficients so the
-  gym rewards reconstruction quality while tracking a machine-independent
-  optimization-budget constraint.
-- Kept wall-clock time and FPS in `reference.json` only as zero-coefficient
-  context metrics.
-- Clarified `briefing/evaluation.md` and `scoring/TARGETS.md` so future agents
-  optimize quality metrics and iteration budget, not hardware-dependent timing.
+- Removed representation-specific language from `scoring/DIRECTION.md` and
+  `scoring/CONSTRAINTS.md`, replacing it with problem-level inverse-rendering
+  constraints and resource accounting.
+- Removed leftover template instructions from `briefing/problem.md`.
+- Removed generated `__pycache__` directories from source areas.
 
 ## Final Judgment
 
@@ -50,10 +45,12 @@ Checks performed:
   validate.py --compare` passes.
 - Train/test split artifacts exist and produce distinct visible/held-out
   relighting scores with matching method keys.
+- Method-agnostic problem, evaluation, and experiment overview files do not
+  describe the paper's algorithm or implementation details.
 
 - Milestone: core_claim
 - Ready for gym use: yes
-- Confidence: medium
+- Confidence: high
 - Key limitation: reduced-scale reproduction on one TensoIR object with
   relighting train/test slices; normal-estimation and ablation claims remain
   paper-context only.

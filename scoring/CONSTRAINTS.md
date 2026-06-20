@@ -18,9 +18,9 @@ inside `eval/`, or replace the metrics with training-time logs.
 
 Report the number of optimization iterations, training-time hours when
 available, and rendering FPS when available. Improvements in image quality that
-come from simply increasing iterations, scene resolution, initial Gaussian
-count, or training time must be reported as resource scaling rather than a
-methodological improvement.
+come from simply increasing iterations, scene resolution, model capacity, or
+training time must be reported as resource scaling rather than a methodological
+improvement.
 
 ## Problem Formulation
 

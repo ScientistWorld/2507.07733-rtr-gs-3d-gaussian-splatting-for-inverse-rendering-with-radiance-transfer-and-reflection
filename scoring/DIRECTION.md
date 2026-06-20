@@ -10,19 +10,19 @@ illumination effects efficiently without losing reconstruction fidelity.
 
 ## Core Contribution Area
 
-Future work should improve the same family of object-level Gaussian-based
-inverse-rendering systems that jointly address novel-view synthesis and
-relightable appearance. The relevant contribution area is the scene
-representation, light/material estimation, and rendering/training procedure used
-to recover relightable object appearance from the available images.
+Future work should improve object-level inverse-rendering systems that jointly
+address novel-view synthesis and relightable appearance. The relevant
+contribution area is how a method represents the scene, estimates material and
+illumination effects, and produces renderable object appearance from the
+available posed images.
 
 ## Approach Scope
 
-In-bounds changes include modifying the Gaussian scene representation, radiance
-or reflectance parameterization, visibility/transport estimation, regularizers,
-optimization schedule, initialization, or rendering implementation, as long as
-the system remains an inverse-rendering method trained from the same posed RGB
-views and evaluated through the same artifact interface.
+In-bounds changes include improving the learned scene representation, material
+and illumination estimates, handling of view-dependent appearance, resource use,
+or rendering quality, as long as the system remains an inverse-rendering method
+trained from the same posed RGB views and evaluated through the same artifact
+interface.
 
 ## Out of Bounds
 
