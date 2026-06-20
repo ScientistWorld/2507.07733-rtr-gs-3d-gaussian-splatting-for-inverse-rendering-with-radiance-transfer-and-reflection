@@ -32,10 +32,6 @@ def read_metrics(path: Path) -> dict[str, float]:
     return metrics
 
 
-def read_training_seconds(path: Path) -> float | None:
-    return read_metrics(path).get("training time(seconds)")
-
-
 def discover_run_roots(outputs_root: Path, object_name: str | None) -> list[Path]:
     roots: list[Path] = []
     if not outputs_root.exists():
@@ -92,8 +88,7 @@ def relighting_train_files(run_root: Path) -> list[Path]:
     files = sorted((run_root / "stage2" / "test_rli").glob("metric_*.txt"))
     if len(files) <= 1:
         return files
-    split_count = (len(files) + 1) // 2
-    return files[:split_count]
+    return files[::2]
 
 
 def aggregate_run(
@@ -119,18 +114,6 @@ def aggregate_run(
         nvs["tensoir_ssim"] = eval_metrics.get("ssim", 0.0)
         nvs["tensoir_lpips"] = eval_metrics.get("lpips", 0.0)
 
-    stage_seconds = [
-        seconds
-        for seconds in (
-            read_training_seconds(run_root / "stage1" / "trainint_time.txt"),
-            read_training_seconds(stage2 / "trainint_time.txt"),
-        )
-        if seconds is not None
-    ]
-    if stage_seconds:
-        nvs["training_time_hours"] = sum(stage_seconds) / 3600.0
-    if "fps" in eval_metrics:
-        nvs["fps"] = eval_metrics["fps"]
     if inferred_stage2_iters is not None:
         nvs["training_iterations"] = inferred_stage2_iters
     if nvs:
@@ -203,7 +186,8 @@ def main() -> None:
 
     manifest = {
         "slice": "train",
-        "split": "relighting_metric_files_sorted_first_half",
+        "split": "relighting_metric_files_sorted_even_indices",
+        "artifact_level_experiments": ["nvs_object_level"],
         "methods": manifest_methods,
     }
     manifest_output = Path(args.manifest)

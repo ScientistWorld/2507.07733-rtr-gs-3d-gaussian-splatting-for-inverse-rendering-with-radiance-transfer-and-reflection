@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: ""
+notes: "Improvements: balanced relighting split with even/odd held-out files; removed hardware-dependent wall-clock/FPS active scoring; aligned active reference metrics with artifact-backed train/test outputs; documented residual NVS aggregate limitation. Notes: see DESIGN_NOTES.md."
