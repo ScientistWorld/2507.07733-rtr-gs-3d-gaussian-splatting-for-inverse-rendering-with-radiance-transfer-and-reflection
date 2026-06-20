@@ -84,4 +84,4 @@
 - This supports the paper's core claim at reduced scale: the RTR-GS pipeline reconstructs novel views with high image fidelity while producing the PBR rendering artifacts evaluated by the scoring pipeline.
 
 ## Stop Justification
-- Stopping at `core_claim`. Higher milestones would require additional object categories, relighting/normal metrics, ablations, or a much longer full-scale training schedule; the packaged environment now contains a working method implementation, independent evaluator, constraints, and reproduced scores for the central object-level NVS claim.
+- Completed at milestone `core_claim`.
