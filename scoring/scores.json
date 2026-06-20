@@ -1,0 +1,14 @@
+{
+  "experiments": {
+    "nvs_object_level": {
+      "results": {
+        "RTR-GS": {
+          "tensoir_psnr": 13.528313112258912,
+          "tensoir_ssim": 0.08766354728490114,
+          "tensoir_lpips": 0.4848747044801712,
+          "training_iterations": 120
+        }
+      }
+    }
+  }
+}
