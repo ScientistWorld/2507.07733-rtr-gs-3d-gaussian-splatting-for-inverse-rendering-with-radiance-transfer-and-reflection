@@ -26,3 +26,8 @@
 - Final verification confirmed the milestone is justified for a reduced-scale, single-object gym.
 - Rebalanced active scoring so reproduced NVS and relighting both affect future gym comparisons, while wall-clock time and FPS remain unscored context fields.
 - Verified download URLs, method/eval separation, train/test relighting slices, and `python validate.py --compare`.
+
+### [2026-06-20 04:59] - core_claim
+- Re-audited the workspace with paper-method and job-log subagents.
+- Confirmed latest validation passes and `scoring/scores.json` contains artifact-derived NVS and relighting results from the actual two-stage RTR-GS pipeline.
+- Chose not to submit another GPU scale-up because previous longer/second-scale attempts stalled, while the packaged reduced-scale gym already supports the core claim.
