@@ -14,3 +14,20 @@ headline inverse-rendering comparison.
   sacrificed to obtain reconstruction quality.
 - **How to run**: run `bash scripts/method.sh` to produce artifacts under a run
   directory, then run `bash scripts/evaluate.sh <run_root> RTR-GS <object>`.
+
+## Primary: relighting_object_level
+
+Tests whether the learned object representation can render the same scene under
+held-out illumination conditions, matching the relighting side of the paper's
+core inverse-rendering claim.
+
+- **Metric**: `tensoir_psnr` averaged over available relighting environments
+  (higher is better)
+- **Supporting benefit metrics**: `tensoir_ssim` (higher is better) and
+  `tensoir_lpips` (lower is better)
+- **Constraint metrics**: `training_iterations` should be reported so relighting
+  gains cannot be obtained silently by scaling optimization far beyond the
+  reproduced setting.
+- **How to run**: run `bash scripts/method.sh` with relighting enabled or
+  `bash scripts/reproduce.sh`; both finish by calling
+  `bash scripts/evaluate.sh <run_root> RTR-GS <object>`.

@@ -18,7 +18,6 @@
           "tensoir_psnr": 27.906597974777224,
           "tensoir_ssim": 0.8566465324759484,
           "tensoir_lpips": 0.24456273314356805,
-          "relighting_envmaps": 5,
           "training_iterations": 300
         }
       }

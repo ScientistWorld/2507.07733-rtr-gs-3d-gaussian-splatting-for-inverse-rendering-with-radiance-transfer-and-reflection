@@ -70,7 +70,6 @@ def main() -> None:
         method_scores["relight_tensoir_psnr"] = mean(m["psnr_pbr"] for m in valid_relight)
         method_scores["relight_tensoir_ssim"] = mean(m.get("ssim_pbr", 0.0) for m in valid_relight)
         method_scores["relight_tensoir_lpips"] = mean(m.get("lpips_pbr", 0.0) for m in valid_relight)
-        method_scores["relighting_envmaps"] = len(valid_relight)
 
     stage_seconds = [
         seconds
@@ -119,7 +118,6 @@ def main() -> None:
                     "tensoir_psnr": method_scores["relight_tensoir_psnr"],
                     "tensoir_ssim": method_scores["relight_tensoir_ssim"],
                     "tensoir_lpips": method_scores["relight_tensoir_lpips"],
-                    "relighting_envmaps": method_scores["relighting_envmaps"],
                     **(
                         {"training_iterations": method_scores["training_iterations"]}
                         if "training_iterations" in method_scores

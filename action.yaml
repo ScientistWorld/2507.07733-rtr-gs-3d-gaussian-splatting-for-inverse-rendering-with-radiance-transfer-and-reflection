@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
-milestone: method_runs
-notes: "Run a self-contained reduced RTR-GS armadillo reproduction from scratch, including NVS and TensorIR relighting evaluation, to restore core_claim if metrics succeed."
+action: done
+milestone: core_claim
+notes: "Restored core_claim after job 4d5327e9-909 completed self-contained RTR-GS training, NVS, and relighting. Fixed score aggregation and validated with python validate.py --compare."

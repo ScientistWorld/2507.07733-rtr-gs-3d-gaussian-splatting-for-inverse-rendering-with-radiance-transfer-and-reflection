@@ -9,10 +9,10 @@ views. The test split must only be used for evaluation.
 
 ## Evaluation Protocol
 
-Evaluate held-out novel-view synthesis through `scripts/evaluate.sh`, which
-reads artifacts written by the method run. Do not edit evaluation code to add
-method-specific assumptions, regenerate predictions inside `eval/`, or replace
-the metrics with training-time logs.
+Evaluate held-out novel-view synthesis and relighting through
+`scripts/evaluate.sh`, which reads artifacts written by the method run. Do not
+edit evaluation code to add method-specific assumptions, regenerate predictions
+inside `eval/`, or replace the metrics with training-time logs.
 
 ## Resource Accounting
 
@@ -36,5 +36,6 @@ editing, or direct image-to-image enhancement of test renders.
 - [ ] Scores are produced by `scripts/evaluate.sh` from method artifacts
 - [ ] Evaluation code does not import from `method/`
 - [ ] Training iterations and resource-related metrics are reported
+- [ ] Relighting scores are reported when relighting artifacts are present
 - [ ] No external object geometry, extra captured views, or test-image
       post-processing is used

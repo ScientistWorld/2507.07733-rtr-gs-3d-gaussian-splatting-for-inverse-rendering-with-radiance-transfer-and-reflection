@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -16,3 +16,8 @@
 - Continuation reset starts this agent at `method_runs`.
 - Audit confirmed the method is real RTR-GS and the NVS score is artifact-derived, but relighting has not yet been measured.
 - Prepared a self-contained reduced run that retrains RTR-GS, evaluates NVS, runs TensoIR relighting, and aggregates both experiments.
+
+### [2026-06-20 04:27] - core_claim
+- Job `4d5327e9-909` completed the self-contained reduced RTR-GS run, including two-stage training, occlusion baking, NVS evaluation, and TensoIR relighting over five environments.
+- Fixed score aggregation to omit the non-reference bookkeeping field `relighting_envmaps`.
+- `python validate.py --compare` now passes with artifact-derived NVS and relighting scores in `scoring/scores.json`.
