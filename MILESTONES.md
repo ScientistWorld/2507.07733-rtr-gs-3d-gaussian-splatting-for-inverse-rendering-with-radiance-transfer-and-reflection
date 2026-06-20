@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -52,6 +52,11 @@
 - Audited the resumed workspace and confirmed no post-patch job result exists yet; the latest completed job is still `845acf51-7a7`.
 - Replaced placeholder scoring target, experiment, constraint, and direction docs with entries for the `nvs_object_level` experiment that `scripts/evaluate.sh` writes.
 - Resubmitting the reduced full-pipeline smoke job with the render-resolution fix; milestone remains `none` until the method finishes and scores are written.
+
+### [2026-06-20 02:35] - method_runs
+- Job `c75a31da-833` completed the reduced RTR-GS pipeline end-to-end: stage-1 hybrid training, occlusion baking, stage-2 PBR training, final held-out rendering, and independent score aggregation.
+- The smoke result wrote `scoring/scores.json` for `nvs_object_level` with TensoIR PBR PSNR 13.528, SSIM 0.0877, LPIPS 0.4849, 120 total iterations, and 0.00258 training hours.
+- This establishes `method_runs`, but not `core_claim`: the short smoke is still far below the paper's RTR-GS TensoIR PSNR, so the next job scales iterations and initialization.
 
 ## Stop Justification
 - Completed at milestone `none`.

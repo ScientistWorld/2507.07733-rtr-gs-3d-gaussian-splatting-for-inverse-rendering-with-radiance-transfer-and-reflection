@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: true
-milestone: none
-notes: "Post-audit rerun of the reduced armadillo full-pipeline smoke test after the render/eval resolution-scaling fix."
+test: false
+milestone: method_runs
+notes: "Longer reduced-resolution RTR-GS armadillo run: 2000 stage-1 iterations, 4000 total stage-2 iterations, 10k initialization points, and 32^3 occlusion grid to push toward the core NVS/PBR claim."

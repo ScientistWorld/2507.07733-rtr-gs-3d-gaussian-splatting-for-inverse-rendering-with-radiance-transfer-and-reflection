@@ -13,22 +13,19 @@ set -euo pipefail
 
 cd /home/user
 
-# Debug only: keep CUDA errors synchronous during this smoke job so any
-# remaining backend failure points at the actual operation.
-export CUDA_LAUNCH_BLOCKING=1
-
-# Reduced-iteration RTR-GS smoke test. This still executes the paper's
+# Longer reduced-resolution RTR-GS run. This still executes the paper's
 # official two-stage procedure: hybrid rendering, occlusion baking, and
-# PBR decomposition, but is intentionally too short for a core-claim score.
+# PBR decomposition. It scales iterations and initialization up from the
+# smoke job while staying within the one-GPU budget.
 OBJECT_NAME=armadillo \
-STAGE1_ITERS=80 \
-STAGE2_ITERS=120 \
-DIFFUSE_ITERATION=20 \
-OCCLUSION_RES=16 \
-RTR_GS_SYNTHETIC_INIT_POINTS=5000 \
+STAGE1_ITERS=2000 \
+STAGE2_ITERS=4000 \
+DIFFUSE_ITERATION=300 \
+OCCLUSION_RES=32 \
+RTR_GS_SYNTHETIC_INIT_POINTS=10000 \
 RTR_GS_RESOLUTION=4 \
 RUN_RELIGHTING=0 \
 CLEAN_RUN_ROOT=1 \
-RTR_GS_DEBUG=1 \
-RUN_ROOT=outputs/rtr_gs_smoke/tensoir/armadillo \
+RTR_GS_DEBUG=0 \
+RUN_ROOT=outputs/rtr_gs_core/tensoir/armadillo \
   bash scripts/method.sh

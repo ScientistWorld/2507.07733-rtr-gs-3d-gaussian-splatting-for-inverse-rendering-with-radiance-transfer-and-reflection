@@ -31,6 +31,11 @@ def read_metrics(path: Path) -> dict[str, float]:
     return metrics
 
 
+def read_training_seconds(path: Path) -> float | None:
+    metrics = read_metrics(path)
+    return metrics.get("training time(seconds)")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-root", default="outputs/rtr_gs/tensoir/armadillo")
@@ -67,6 +72,19 @@ def main() -> None:
         method_scores["relight_tensoir_lpips"] = mean(m.get("lpips_pbr", 0.0) for m in valid_relight)
         method_scores["relighting_envmaps"] = len(valid_relight)
 
+    stage_seconds = [
+        seconds
+        for seconds in (
+            read_training_seconds(run_root / "stage1" / "trainint_time.txt"),
+            read_training_seconds(run_root / "stage2" / "trainint_time.txt"),
+        )
+        if seconds is not None
+    ]
+    if stage_seconds:
+        method_scores["training_time_hours"] = sum(stage_seconds) / 3600.0
+    if "fps" in eval_metrics:
+        method_scores["fps"] = eval_metrics["fps"]
+
     if args.stage1_iters is not None:
         method_scores["stage1_iterations"] = args.stage1_iters
     if args.stage2_iters is not None:
@@ -87,6 +105,8 @@ def main() -> None:
                         "tensoir_psnr",
                         "tensoir_ssim",
                         "tensoir_lpips",
+                        "training_time_hours",
+                        "fps",
                         "training_iterations",
                     }
                 }

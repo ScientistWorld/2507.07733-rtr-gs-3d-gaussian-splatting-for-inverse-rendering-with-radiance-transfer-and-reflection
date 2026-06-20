@@ -623,6 +623,7 @@ def eval_render(gaussians, render_fn, pipe, background, opt, pbr_kwargs, frames,
     print("fps: ", fps)
     if not skip_eval:
         with open(os.path.join(args.model_path, "metrics_{}.txt".format(save_name)), "w") as f:
+            f.write(f"fps: {fps}\n")
             f.write(f"psnr_radiance: {psnr_radiance_test}\n")
             f.write(f"ssim_radiance: {ssim_radiance_test}\n")
             f.write(f"lpips_radiance: {lpips_radiance_test}\n")

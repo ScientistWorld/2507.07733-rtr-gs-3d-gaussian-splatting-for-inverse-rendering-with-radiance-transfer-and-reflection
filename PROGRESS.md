@@ -11,7 +11,8 @@
 
 ## Results
 
-- No reproduced scores yet. Job `9693413a-26e` confirmed the reduced armadillo smoke run still reaches RTR-GS stage-1 optimization with PSNR improving from about 9.3 to 18.9 before the rasterizer duplicate-count invariant fails. The latest patch copies the prefix-sum count as `uint32_t` and reports host-side summaries of per-Gaussian tile counts and scan offsets if the invariant is violated again.
+- Job `c75a31da-833` completed the reduced full RTR-GS armadillo pipeline and wrote `scoring/scores.json`. The smoke result for `nvs_object_level` is TensoIR PBR PSNR 13.528, SSIM 0.0877, LPIPS 0.4849, 120 total iterations, and 0.00258 training hours. This is a real end-to-end method result, but it is too short and low-quality to support the paper's core claim.
+- Job `9693413a-26e` confirmed the reduced armadillo smoke run still reaches RTR-GS stage-1 optimization with PSNR improving from about 9.3 to 18.9 before the rasterizer duplicate-count invariant fails. The latest patch copies the prefix-sum count as `uint32_t` and reports host-side summaries of per-Gaussian tile counts and scan offsets if the invariant is violated again.
 - Job `8e3e80b9-187` confirmed the current reduced smoke run reaches GPU training and fails after several stage-1 iterations because CUB's prefix-sum output contains a corrupt 2^31 offset even though the source per-Gaussian tile counts are valid and sum to only 77,703. The rasterizer now repairs that exact failure mode by recomputing the same inclusive prefix sum on the host from the valid `tiles_touched` array, then resumes the original binning, sorting, and rendering path.
 - Job `96fda9c1-1f3` verified that prefix-sum recovery advances training beyond the previous failure: RTR-GS recovered multiple corrupt scans, continued stage-1 optimization to about iteration 19/80, and reached PSNR around 21-22 before failing in tile-range identification. The rasterizer now initializes duplicate-key buffers with an invalid-tile sentinel and guards range writes so under-emitted degenerate duplicate slots cannot index outside the tile grid.
 - Job `94b7b8d4-b11` verified the duplicate-key guard advances training further: RTR-GS reached about iteration 42/80 with PSNR around 22 before failing inside the forward render kernel with an unsupported global/shared address-space operation. The render kernel now receives `P` and validates every sorted `point_list` id before reading Gaussian arrays or atomically accumulating weights.
@@ -22,8 +23,7 @@
 
 ## Remaining
 
-- Rerun the reduced smoke job after the render-resolution fix and confirm `scripts/evaluate.sh` writes `scoring/scores.json`.
-- After `method_runs`, run a longer RTR-GS training job on armadillo to test the core NVS and inverse-rendering claim.
+- Run a longer RTR-GS training job on armadillo to test the core NVS and inverse-rendering claim.
 - Enable relighting evaluation once `.hdr` environment maps or an equivalent verified local relighting set is available.
 - Expand `scores.json` and `scoring/EXPERIMENTS.md` if later jobs add relighting, normal-estimation, or ablation experiments.
 
@@ -52,6 +52,7 @@
 - Job `94b7b8d4-b11` reached iteration 42 and then failed in `FORWARD::render` at the first synchronized check after the render kernel. The most likely remaining invalid access is a malformed `point_list` value surviving into a valid tile range; the kernel now treats any id outside `[0, P)` as transparent and skips all Gaussian-array reads and weight accumulation for that entry.
 - Job `07361757-931` reached the backward pass after the forward render guard and then failed at the synchronized `BACKWARD::render` check. The backward render kernel now mirrors the point-list id guard before loading Gaussian color, feature, depth, opacity, or conic state and before issuing gradient atomics.
 - Job `845acf51-7a7` completed both training stages and failed in `render_and_eval.py` when reshaping 200x200 canonical rays into an 800x800 test image. Evaluation images now follow the same `--resolution` scaling rule as training images.
+- Job `c75a31da-833` validated that the render-resolution fix works: final rendering completed, metrics were written to `stage2/metrics_eval_test.txt`, and `scripts/evaluate.sh` produced `scoring/scores.json`.
 
 ## Deviations from Paper
 
@@ -84,3 +85,4 @@
 - Additional local compatibility patch to the vendored RTR-GS rasterizer: the forward render kernel bounds-checks sorted Gaussian ids against `P` before reading Gaussian data or atomically accumulating per-Gaussian weights. Valid splats are rendered identically; malformed residual entries from degenerate reduced-scale binning are ignored.
 - Additional local compatibility patch to the vendored RTR-GS rasterizer: the backward render kernel applies the same sorted Gaussian id bounds check before reading Gaussian state or writing per-Gaussian gradients. Valid splats use the same gradient computation; malformed residual entries from degenerate reduced-scale binning are ignored.
 - Evaluation-resolution compatibility patch for reduced-scale runs: `render_and_eval.py` now downsamples test images with the same `--resolution` rule used by the training camera loader before constructing evaluation cameras. This preserves the paper's rendering and metrics at full resolution while allowing reduced smoke runs to use matching canonical-ray dimensions.
+- Evaluation artifact patch: `render_and_eval.py` now writes measured FPS into its metrics file, and `eval/aggregate_scores.py` records training time from the two stage timing files. These are constraint metrics, not optimization targets, and do not alter the method.
