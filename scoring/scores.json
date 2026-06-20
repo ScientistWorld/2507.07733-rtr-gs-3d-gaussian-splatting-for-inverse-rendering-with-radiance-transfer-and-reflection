@@ -3,11 +3,12 @@
     "nvs_object_level": {
       "results": {
         "RTR-GS": {
-          "tensoir_psnr": 13.528313112258912,
-          "tensoir_ssim": 0.08766354728490114,
-          "tensoir_lpips": 0.4848747044801712,
-          "training_time_hours": 0.0025753290785683527,
-          "training_iterations": 120
+          "tensoir_psnr": 29.2844748878479,
+          "tensoir_ssim": 0.8742891994118691,
+          "tensoir_lpips": 0.2019415332376957,
+          "training_time_hours": 0.004259824222988553,
+          "fps": 52.293638026537934,
+          "training_iterations": 300
         }
       }
     }
