@@ -5,6 +5,7 @@ checkpoints/
 *.ckpt
 *.safetensors
 *.bin
+!method/RTR-GS/pbr/brdf_256_256.bin
 *.npy
 *.npz
 *.h5

@@ -22,9 +22,8 @@ cd /home/user
 mkdir -p data/downloads/tensoir
 mkdir -p data/downloads/torch/hub/checkpoints
 
-# TensoIR-Synthetic armadillo object. Verified with:
-# curl -L -I https://zenodo.org/api/records/7880113/files/armadillo.zip/content
-# HTTP 200, content-length 4871632476, filename armadillo.zip.
+# TensoIR-Synthetic armadillo object.
+# Verified by HEAD: HTTP 200, content-length 4871632476, filename armadillo.zip.
 if [ ! -f data/downloads/tensoir/armadillo.zip ]; then
   curl -L --retry 5 --continue-at - \
     -o data/downloads/tensoir/armadillo.zip \
@@ -32,9 +31,7 @@ if [ ! -f data/downloads/tensoir/armadillo.zip ]; then
 fi
 
 # TorchVision VGG16 weights used by the official LPIPS evaluation path.
-# Verified with:
-# curl -L -I https://download.pytorch.org/models/vgg16-397923af.pth
-# HTTP 200, content-length 553433881.
+# Verified by HEAD: HTTP 200, content-length 553433881.
 if [ ! -f data/downloads/torch/hub/checkpoints/vgg16-397923af.pth ]; then
   curl -L --retry 5 --continue-at - \
     -o data/downloads/torch/hub/checkpoints/vgg16-397923af.pth \
@@ -42,9 +39,7 @@ if [ ! -f data/downloads/torch/hub/checkpoints/vgg16-397923af.pth ]; then
 fi
 
 # LPIPS VGG linear calibration weights used by the bundled lpipsPyTorch code.
-# Verified with:
-# curl -L -I https://raw.githubusercontent.com/richzhang/PerceptualSimilarity/master/lpips/weights/v0.1/vgg.pth
-# HTTP 200, content-length 7289.
+# Verified by HEAD: HTTP 200, content-length 7289.
 if [ ! -f data/downloads/torch/hub/checkpoints/vgg.pth ]; then
   curl -L --retry 5 --continue-at - \
     -o data/downloads/torch/hub/checkpoints/vgg.pth \
