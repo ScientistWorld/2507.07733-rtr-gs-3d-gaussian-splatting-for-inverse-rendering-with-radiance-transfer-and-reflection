@@ -10,6 +10,7 @@
 - `python validate.py` passes for the current workspace structure and `scoring/reference.json`.
 - Job `134f0778-9ea` completed a scaled RTR-GS armadillo reproduction that supports the core claim: the official two-stage method reconstructs held-out views with high PBR image fidelity while reporting resource constraints.
 - Continuation audit on 2026-06-20 restored `core_claim`: the method code is a real RTR-GS implementation, the evaluator is independent from `method/`, `scores.json` is regenerated from run artifacts, and `python validate.py --compare` passes.
+- A relighting follow-up job is prepared against the completed armadillo checkpoint, using the paper's TensorIR relighting evaluator and the bundled RTR-GS environment maps.
 
 ## Results
 
@@ -32,7 +33,7 @@
 ## Remaining
 
 - To reach `core_claim_plus`, add another object or a second scale setting and write its result under a separate experiment or method variant.
-- Enable relighting evaluation once `.hdr` environment maps or an equivalent verified local relighting set is available.
+- Complete the submitted relighting evaluation and aggregate the resulting `metric_{bridge,city,fireplace,forest,night}.txt` files into `scoring/scores.json`.
 - Expand `scores.json` and `scoring/EXPERIMENTS.md` if later jobs add relighting, normal-estimation, or ablation experiments.
 
 ## Issues
@@ -99,3 +100,4 @@
 - Additional local compatibility patch to the vendored RTR-GS rasterizer: the backward render kernel applies the same sorted Gaussian id bounds check before reading Gaussian state or writing per-Gaussian gradients. Valid splats use the same gradient computation; malformed residual entries from degenerate reduced-scale binning are ignored.
 - Evaluation-resolution compatibility patch for reduced-scale runs: `render_and_eval.py` now downsamples test images with the same `--resolution` rule used by the training camera loader before constructing evaluation cameras. This preserves the paper's rendering and metrics at full resolution while allowing reduced smoke runs to use matching canonical-ray dimensions.
 - Evaluation artifact patch: `render_and_eval.py` now writes measured FPS into its metrics file, and `eval/aggregate_scores.py` records training time from the two stage timing files. These are constraint metrics, not optimization targets, and do not alter the method.
+- Relighting-evaluation compatibility patch for reduced-scale runs: `eval_relighting_tensorIR.py` now accepts the bundled RTR-GS PNG environment maps in addition to HDR files and downsamples relighting/albedo ground-truth images with the same `--resolution` rule used during training and NVS evaluation. The relighting renderer, cubemap conversion, PBR branch, and metrics remain the paper's protocol.

@@ -28,6 +28,36 @@ from utils.sh_utils import eval_sh
 warnings.filterwarnings("ignore")
 
 
+def resize_eval_image(image, resolution):
+    """Match the same integer downscale convention used by the training loader."""
+    if resolution is None or resolution == -1 or resolution == 1:
+        return image
+    if image.ndim < 2:
+        return image
+    height, width = image.shape[:2]
+    target_width = max(1, int(width / resolution))
+    target_height = max(1, int(height / resolution))
+    return cv2.resize(image, (target_width, target_height), interpolation=cv2.INTER_AREA)
+
+
+def resolve_envmap_path(envmap_base_dir, envname):
+    for ext in (".hdr", ".exr", ".png"):
+        candidate = os.path.join(envmap_base_dir, envname + ext)
+        if os.path.exists(candidate):
+            return candidate
+    raise FileNotFoundError(f"No envmap found for {envname} in {envmap_base_dir}")
+
+
+def load_envmap(path):
+    if path.lower().endswith(".hdr"):
+        hdri = read_hdr(path)
+    else:
+        hdri = imageio.imread(path).astype(np.float32)
+        if hdri.max() > 1.0:
+            hdri = hdri / 255.0
+    return hdri[..., :3].astype(np.float32)
+
+
 
 if __name__ == '__main__':
     # Set up command line argument parser
@@ -117,27 +147,27 @@ if __name__ == '__main__':
     task_dict = {
         "sunset": {
             "capture_list": capture_list,
-            "envmap_path": envmap_base_dir + "sunset.hdr",
+            "envmap_path": resolve_envmap_path(envmap_base_dir, "sunset"),
         },
         "bridge": {
             "capture_list": capture_list,
-            "envmap_path": envmap_base_dir + "bridge.hdr",
+            "envmap_path": resolve_envmap_path(envmap_base_dir, "bridge"),
         },
         "city": {
             "capture_list": capture_list,
-            "envmap_path":  envmap_base_dir + "city.hdr",
+            "envmap_path":  resolve_envmap_path(envmap_base_dir, "city"),
         },
         "fireplace": {
             "capture_list": capture_list,
-            "envmap_path":  envmap_base_dir + "fireplace.hdr",
+            "envmap_path":  resolve_envmap_path(envmap_base_dir, "fireplace"),
         },
         "forest": {
             "capture_list": capture_list,
-            "envmap_path": envmap_base_dir + "forest.hdr",
+            "envmap_path": resolve_envmap_path(envmap_base_dir, "forest"),
         },
         "night": {
             "capture_list": capture_list,
-            "envmap_path":  envmap_base_dir + "night.hdr",
+            "envmap_path":  resolve_envmap_path(envmap_base_dir, "night"),
         }
     }
 
@@ -158,7 +188,7 @@ if __name__ == '__main__':
         # light = EnvLight(path=task_dict[task_name]["envmap_path"], scale=1)
 
         cubemap = None
-        hdri = read_hdr(task_dict[task_name]["envmap_path"])
+        hdri = load_envmap(task_dict[task_name]["envmap_path"])
         hdri = torch.from_numpy(hdri).cuda()
         res = 256
         cubemap = CubemapLight(base_res=res).cuda()
@@ -249,7 +279,7 @@ if __name__ == '__main__':
 
                 albedo_path = os.path.join(args.source_path, frame["file_path"].split("rgba")[0] + "albedo.png")
                 if os.path.exists(albedo_path):
-                    albedo_rgba = load_img_rgb(albedo_path)
+                    albedo_rgba = resize_eval_image(load_img_rgb(albedo_path), args.resolution)
                     # albedo_rgba[..., 0:3] = srgb_to_rgb(albedo_rgba[..., 0:3])
                     mask = albedo_rgba[..., 3] > 0
                     gt_albedo = torch.from_numpy(albedo_rgba[..., :3]).float().cuda()
@@ -311,7 +341,7 @@ if __name__ == '__main__':
             T = w2c[:3, 3]
 
             
-            image_rgba = load_img_rgb(image_path)
+            image_rgba = resize_eval_image(load_img_rgb(image_path), args.resolution)
             image = image_rgba[..., :3]
             mask = image_rgba[..., 3:]
 
@@ -331,7 +361,7 @@ if __name__ == '__main__':
 
             albedo_path = os.path.join(args.source_path, frame["file_path"].split("rgba")[0] + "albedo.png")
             if os.path.exists(albedo_path):
-                albedo_rgba = load_img_rgb(albedo_path)
+                albedo_rgba = resize_eval_image(load_img_rgb(albedo_path), args.resolution)
                 gt_albedo = torch.from_numpy(albedo_rgba[..., :3]).permute(2, 0, 1).float().cuda()
                 gt_albedo = gt_albedo * mask + bg * (1 - mask)
                 # save_image(gt_albedo, os.path.join(task_dir, "gt_albedo", f"{idx}.png"))

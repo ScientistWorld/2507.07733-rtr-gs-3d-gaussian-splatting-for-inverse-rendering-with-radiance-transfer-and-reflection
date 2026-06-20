@@ -13,20 +13,32 @@ set -euo pipefail
 
 cd /home/user
 
-# Longer reduced-resolution RTR-GS run. This still executes the paper's
-# official two-stage procedure: hybrid rendering, occlusion baking, and
-# PBR decomposition. The completed smoke used the debug-synchronized CUDA path;
-# the non-debug 4k retries stalled late in stage 1. This restores that proven
-# runtime mode and extends stage-2 PBR optimization moderately.
-OBJECT_NAME=armadillo \
-STAGE1_ITERS=80 \
-STAGE2_ITERS=300 \
-DIFFUSE_ITERATION=20 \
-OCCLUSION_RES=16 \
-RTR_GS_SYNTHETIC_INIT_POINTS=5000 \
-RTR_GS_RESOLUTION=4 \
-RUN_RELIGHTING=0 \
-CLEAN_RUN_ROOT=1 \
-RTR_GS_DEBUG=1 \
-RUN_ROOT=outputs/rtr_gs_stage2_debug/tensoir/armadillo \
-  bash scripts/method.sh
+# Relighting evaluation for the completed reduced RTR-GS armadillo checkpoint.
+# This adds the paper's Table-2-style relighting protocol without retraining.
+export TORCH_HOME="/home/user/data/downloads/torch"
+
+RUN_ROOT="outputs/rtr_gs_stage2_debug/tensoir/armadillo"
+SCENE_PATH="data/tensoir/armadillo"
+STAGE1_ITERS=80
+STAGE2_ITERS=300
+
+cd /home/user/method/RTR-GS
+python eval_relighting_tensorIR.py \
+  -s "/home/user/${SCENE_PATH}" \
+  -m "/home/user/${RUN_ROOT}/stage2" \
+  -c "/home/user/${RUN_ROOT}/stage2/checkpoint/chkpnt${STAGE2_ITERS}.pth" \
+  --occlusion_path "/home/user/${RUN_ROOT}/stage1/checkpoint/occlusion_volumes.pth" \
+  -e "/home/user/method/RTR-GS/env_maps/" \
+  --ref_map \
+  --relight \
+  --compute_with_prt \
+  --metallic \
+  -t render_ref_pbr \
+  --resolution 4 \
+  --skip_save_image
+
+cd /home/user
+STAGE1_ITERS="${STAGE1_ITERS}" STAGE2_ITERS="${STAGE2_ITERS}" \
+  bash scripts/evaluate.sh "${RUN_ROOT}" RTR-GS armadillo
+
+python validate.py --compare
