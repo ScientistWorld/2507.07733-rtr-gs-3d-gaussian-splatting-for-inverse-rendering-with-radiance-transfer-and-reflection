@@ -8,9 +8,9 @@
 - `scripts/method.sh` runs the official two-stage procedure: stage-1 hybrid training, occlusion baking, stage-2 hybrid/PBR training, NVS rendering/evaluation, then score aggregation.
 - `scripts/evaluate.sh` reads method artifacts and writes `scoring/scores.json` without importing from `method/`; its output now uses the same experiment and method keys as `scoring/reference.json`.
 - `python validate.py` passes for the current workspace structure and `scoring/reference.json`.
-- Job `134f0778-9ea` completed a scaled RTR-GS armadillo reproduction that supports the core claim: the official two-stage method reconstructs held-out views with high PBR image fidelity while reporting resource constraints.
-- Continuation audit on 2026-06-20 restored `core_claim`: the method code is a real RTR-GS implementation, the evaluator is independent from `method/`, `scores.json` is regenerated from run artifacts, and `python validate.py --compare` passes.
-- A relighting follow-up job is prepared against the completed armadillo checkpoint, using the paper's TensorIR relighting evaluator and the bundled RTR-GS environment maps.
+- Job `134f0778-9ea` completed a scaled RTR-GS armadillo NVS reproduction: the official two-stage method reconstructs held-out views with high PBR image fidelity while reporting resource constraints.
+- Continuation audit on 2026-06-20 confirmed the method code is a real RTR-GS implementation, the evaluator is independent from `method/`, `scores.json` is regenerated from run artifacts, and `python validate.py --compare` passes for the current NVS experiment.
+- A self-contained core-claim job is prepared to retrain the reduced armadillo setup, run NVS, run TensorIR relighting with the bundled RTR-GS environment maps, and aggregate both experiments.
 
 ## Results
 
@@ -19,7 +19,7 @@
 - Job `2a71922b-3b1` was cancelled during the 5k-point longer attempt. It reached about iteration 72/500 after roughly 20 minutes, with long stalls following repeated prefix-scan repairs. The first corrupt offset was consistently just past the 4096-point boundary, so the next attempt lowers initialization to 4k points while keeping the same RTR-GS stages.
 - Job `6e73e65e-bc5` was cancelled during the 4k-point longer attempt. The prefix-scan recovery spam disappeared, validating the lower initialization count, but stage-1 progress slowed sharply after diffuse transfer started near iteration 100 and reached only about 111/500 in the progress window.
 - Job `399f210a-aa8` was cancelled during the bounded 4k stage-2 attempt. It still stalled late in the 80-iteration stage-1 schedule, around iteration 65-69, and never checkpointed stage 1.
-- Job `134f0778-9ea` completed the bounded debug-synchronized scaled reproduction: 5k initialization points, quarter-resolution TensoIR armadillo images, 80 stage-1 iterations, 16^3 occlusion baking, and 300 total stage-2 iterations. The final held-out PBR metrics are PSNR 29.284, SSIM 0.8743, LPIPS 0.2019, with measured 52.29 FPS, 300 training iterations, and 0.00426 recorded training hours. This is the current `core_claim` result in `scoring/scores.json`.
+- Job `134f0778-9ea` completed the bounded debug-synchronized scaled reproduction: 5k initialization points, quarter-resolution TensoIR armadillo images, 80 stage-1 iterations, 16^3 occlusion baking, and 300 total stage-2 iterations. The final held-out PBR metrics are PSNR 29.284, SSIM 0.8743, LPIPS 0.2019, with measured 52.29 FPS, 300 training iterations, and 0.00426 recorded training hours. This is the current scored NVS result in `scoring/scores.json`.
 - Continuation audit on 2026-06-20 reran `STAGE1_ITERS=80 STAGE2_ITERS=300 bash scripts/evaluate.sh outputs/rtr_gs_stage2_debug/tensoir/armadillo RTR-GS armadillo`, which reproduced the same `scoring/scores.json` from `stage2/metrics_eval_test.txt`, then reran `python validate.py --compare` successfully.
 - Job `9693413a-26e` confirmed the reduced armadillo smoke run still reaches RTR-GS stage-1 optimization with PSNR improving from about 9.3 to 18.9 before the rasterizer duplicate-count invariant fails. The latest patch copies the prefix-sum count as `uint32_t` and reports host-side summaries of per-Gaussian tile counts and scan offsets if the invariant is violated again.
 - Job `8e3e80b9-187` confirmed the current reduced smoke run reaches GPU training and fails after several stage-1 iterations because CUB's prefix-sum output contains a corrupt 2^31 offset even though the source per-Gaussian tile counts are valid and sum to only 77,703. The rasterizer now repairs that exact failure mode by recomputing the same inclusive prefix sum on the host from the valid `tiles_touched` array, then resumes the original binning, sorting, and rendering path.
@@ -33,7 +33,7 @@
 ## Remaining
 
 - To reach `core_claim_plus`, add another object or a second scale setting and write its result under a separate experiment or method variant.
-- Complete the submitted relighting evaluation and aggregate the resulting `metric_{bridge,city,fireplace,forest,night}.txt` files into `scoring/scores.json`.
+- Complete the submitted self-contained NVS plus relighting job and aggregate the resulting `metric_{bridge,city,fireplace,forest,night}.txt` files into `scoring/scores.json`.
 - Expand `scores.json` and `scoring/EXPERIMENTS.md` if later jobs add relighting, normal-estimation, or ablation experiments.
 
 ## Issues

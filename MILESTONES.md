@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -11,3 +11,8 @@
 
 ### [2026-06-20 04:08] - core_claim
 - Prepared a follow-up relighting evaluation job against the same checkpoint to add Table-2-style relighting coverage.
+
+### [2026-06-20 04:14] - method_runs
+- Continuation reset starts this agent at `method_runs`.
+- Audit confirmed the method is real RTR-GS and the NVS score is artifact-derived, but relighting has not yet been measured.
+- Prepared a self-contained reduced run that retrains RTR-GS, evaluates NVS, runs TensoIR relighting, and aggregates both experiments.

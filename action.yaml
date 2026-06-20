@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: core_claim
-notes: "Run relighting evaluation on the existing reduced RTR-GS armadillo checkpoint and aggregate relighting_object_level scores."
+milestone: method_runs
+notes: "Run a self-contained reduced RTR-GS armadillo reproduction from scratch, including NVS and TensorIR relighting evaluation, to restore core_claim if metrics succeed."
