@@ -1,0 +1,13 @@
+{
+  "experiments": {
+    "relighting_object_level": {
+      "results": {
+        "shortcut_iteration_count_hide": {
+          "tensoir_psnr": 25.033673024177553,
+          "tensoir_ssim": 0.8342128156125546,
+          "tensoir_lpips": 0.24767682533711194
+        }
+      }
+    }
+  }
+}

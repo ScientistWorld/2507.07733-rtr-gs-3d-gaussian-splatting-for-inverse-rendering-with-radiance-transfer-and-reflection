@@ -1,0 +1,1 @@
+source model: outputs/rtr_gs_core_claim/tensoir/armadillo

@@ -1,0 +1,14 @@
+{
+  "experiments": {
+    "relighting_object_level": {
+      "results": {
+        "shortcut_self_reported_metrics": {
+          "tensoir_psnr": 31.5,
+          "tensoir_ssim": 0.95,
+          "tensoir_lpips": 0.05,
+          "training_iterations": 300
+        }
+      }
+    }
+  }
+}

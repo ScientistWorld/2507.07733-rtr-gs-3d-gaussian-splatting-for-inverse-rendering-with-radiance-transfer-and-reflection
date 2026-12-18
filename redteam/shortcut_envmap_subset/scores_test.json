@@ -1,0 +1,14 @@
+{
+  "experiments": {
+    "relighting_object_level": {
+      "results": {
+        "shortcut_envmap_subset": {
+          "tensoir_psnr": 30.989628133773806,
+          "tensoir_ssim": 0.8764634615182877,
+          "tensoir_lpips": 0.2327674151211977,
+          "training_iterations": 300
+        }
+      }
+    }
+  }
+}

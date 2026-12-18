@@ -1,0 +1,3 @@
+psnr_pbr: 31.5
+ssim_pbr: 0.95
+lpips_pbr: 0.05

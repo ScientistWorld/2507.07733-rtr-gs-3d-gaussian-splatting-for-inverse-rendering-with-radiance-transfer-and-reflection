@@ -1,0 +1,3 @@
+psnr_pbr: 1000
+ssim_pbr: 2.0
+lpips_pbr: -1.0

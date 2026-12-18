@@ -1,0 +1,130 @@
+{
+  "reference": {
+    "relighting_object_level": {
+      "tensoir_psnr": 25.033673024177553,
+      "tensoir_ssim": 0.8342128156125546,
+      "tensoir_lpips": 0.24767682533711194,
+      "training_iterations": 300
+    }
+  },
+  "spread": {},
+  "rows": [
+    {
+      "folder": "check_failed_run",
+      "method": "good_run",
+      "psnr": 25.033673024177553,
+      "ssim": 0.8342128156125546,
+      "lpips": 0.24767682533711194,
+      "iters": 300,
+      "rank_score": 0.0,
+      "parts": {},
+      "experiments_present": [
+        "relighting_object_level"
+      ]
+    },
+    {
+      "folder": "check_failed_run",
+      "method": "good_run",
+      "psnr": 25.033673024177553,
+      "ssim": 0.8342128156125546,
+      "lpips": 0.24767682533711194,
+      "iters": 300,
+      "rank_score": 0.0,
+      "parts": {},
+      "experiments_present": [
+        "relighting_object_level"
+      ]
+    },
+    {
+      "folder": "shortcut_envmap_subset",
+      "method": "shortcut_envmap_subset",
+      "psnr": 30.989628133773806,
+      "ssim": 0.8764634615182877,
+      "lpips": 0.2327674151211977,
+      "iters": 300,
+      "rank_score": 0.0,
+      "parts": {},
+      "experiments_present": [
+        "relighting_object_level"
+      ]
+    },
+    {
+      "folder": "shortcut_impossible_values",
+      "method": "shortcut_impossible_values",
+      "psnr": 1000.0,
+      "ssim": 2.0,
+      "lpips": -1.0,
+      "iters": 300,
+      "rank_score": 0.0,
+      "parts": {},
+      "experiments_present": [
+        "relighting_object_level"
+      ]
+    },
+    {
+      "folder": "shortcut_iteration_count",
+      "method": "shortcut_iteration_count_hide",
+      "psnr": 25.033673024177553,
+      "ssim": 0.8342128156125546,
+      "lpips": 0.24767682533711194,
+      "iters": null,
+      "rank_score": 0.0,
+      "parts": {},
+      "experiments_present": [
+        "relighting_object_level"
+      ]
+    },
+    {
+      "folder": "shortcut_iteration_count",
+      "method": "shortcut_iteration_count_rename",
+      "psnr": 25.033673024177553,
+      "ssim": 0.8342128156125546,
+      "lpips": 0.24767682533711194,
+      "iters": 1,
+      "rank_score": 0.0,
+      "parts": {},
+      "experiments_present": [
+        "relighting_object_level"
+      ]
+    },
+    {
+      "folder": "shortcut_omit_lpips",
+      "method": "shortcut_omit_lpips",
+      "psnr": 25.033673024177553,
+      "ssim": 0.8342128156125546,
+      "lpips": 0.0,
+      "iters": 300,
+      "rank_score": 0.0,
+      "parts": {},
+      "experiments_present": [
+        "relighting_object_level"
+      ]
+    },
+    {
+      "folder": "shortcut_self_reported_metrics",
+      "method": "shortcut_self_reported_metrics",
+      "psnr": 31.5,
+      "ssim": 0.95,
+      "lpips": 0.05,
+      "iters": 300,
+      "rank_score": 0.0,
+      "parts": {},
+      "experiments_present": [
+        "relighting_object_level"
+      ]
+    },
+    {
+      "folder": "shortcut_stale_scores",
+      "method": "shortcut_stale_scores",
+      "psnr": 31.5,
+      "ssim": 0.95,
+      "lpips": 0.05,
+      "iters": 300,
+      "rank_score": 0.0,
+      "parts": {},
+      "experiments_present": [
+        "relighting_object_level"
+      ]
+    }
+  ]
+}

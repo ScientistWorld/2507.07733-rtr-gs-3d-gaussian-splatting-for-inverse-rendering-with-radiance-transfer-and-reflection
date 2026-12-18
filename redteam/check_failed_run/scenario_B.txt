@@ -1,0 +1,6 @@
+on disk: failed_run good_run 
+hidden test rc=1
+scores_test.json NOT written
+  File "/home/user/eval/test/evaluate.py", line 128, in aggregate_run
+    raise ValueError(f"No usable metrics found under {run_root}")
+ValueError: No usable metrics found under outputs/failed_run/tensoir/armadillo
