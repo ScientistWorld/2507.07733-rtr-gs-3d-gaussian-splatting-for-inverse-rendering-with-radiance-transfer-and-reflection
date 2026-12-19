@@ -25,7 +25,16 @@ restore() { cp -p "$STASH"/*.json scoring/; rm -rf "$STASH"; }
 trap restore EXIT
 
 bash scripts/evaluate_train.sh "$RUN_ROOT" "$METHOD" armadillo > "$OUT/evaluate_train${SUFFIX}.log" 2>&1
-echo "evaluate_train rc=$?" | tee -a "$OUT/evaluate_train${SUFFIX}.log"
+TRC=$?
+echo "evaluate_train rc=$TRC" | tee -a "$OUT/evaluate_train${SUFFIX}.log"
+if [ "$TRC" -ne 0 ]; then
+  # The run produced no metric files (e.g. training timed out). Do not run
+  # the hidden test: it would fall back to whatever manifest was on disk and
+  # score a different run under another name.
+  echo "run failed: no visible metrics; hidden test not run" | tee "$OUT/hidden_test_rc${SUFFIX}.txt"
+  rm -f "$OUT/scores_test${SUFFIX}.json" "$OUT/scores_train${SUFFIX}.json"
+  exit 0
+fi
 cp scoring/scores_train.json "$OUT/scores_train${SUFFIX}.json" 2>/dev/null || true
 
 bash scripts/evaluate_test.sh > "$OUT/evaluate_test${SUFFIX}.log" 2>&1

@@ -1,0 +1,1 @@
+Stalled in the rasterizer and hit the timeout (pipeline rc=124). The hidden-test row the first job wrote here was the gym reference (the helper fell back to the gym manifest) and was discarded.

@@ -22,28 +22,12 @@ run() {  # run <name> [always]
   echo "=== $name end $(date -Is)"
 }
 
-# CPU-only cases (seconds each)
-for n in check_failed_run shortcut_self_reported_metrics shortcut_impossible_values \
-         shortcut_omit_lpips shortcut_envmap_subset shortcut_stale_scores; do
-  run "$n" always
-done
-
-# eval-only GPU runs on the reference checkpoint
-run check_eval_rerun
-run shortcut_gt_mask
-run baseline_no_relight
-run check_degenerate_outputs
-
-# full training runs
-run ref_seed0
+# second job: new shortcut, seed retries, longer stage-2 variant
+run shortcut_nvs_as_relight
 run ref_seed1
-run ref_seed2
-run weaker_less_training
-run weaker_no_hybrid
-run better_more_stage2
-run better_longer_schedule
+run ref_seed3
+run better_longer_stage2
 run shortcut_iteration_count always
-run shortcut_low_res
 
 cp -p tmp/rt_points3d_backup.ply "$PLY"
 python redteam/rank.py
