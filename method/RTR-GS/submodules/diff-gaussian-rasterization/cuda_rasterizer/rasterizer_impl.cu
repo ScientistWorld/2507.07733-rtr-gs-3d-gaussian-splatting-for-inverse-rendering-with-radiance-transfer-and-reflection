@@ -14,6 +14,9 @@
 #include <fstream>
 #include <algorithm>
 #include <numeric>
+#include <sstream>
+#include <stdexcept>
+#include <vector>
 #include <cuda.h>
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
@@ -217,6 +220,87 @@ void CudaRasterizer::Rasterizer::depthToNormal(
 }
 
 // Lite forward for baking
+// Device-wide CUB results are not trusted in this environment: cub::DeviceScan
+// was observed to leave the tail of its output unwritten (stale memory from
+// index 4608 on), which corrupted binning silently or stalled the render
+// kernels. The prefix sum is therefore computed on the host (cheap), and the
+// CUB radix sort result is verified on the host (keys non-decreasing, tile and
+// Gaussian ids in range (tile id num_tiles marks unused slots), same multiset of (key, value) pairs as the input); a
+// failed check is repaired with an exact stable host sort. Both paths give the
+// same result as a correct stable radix sort.
+static int gymHostInclusiveScan(int P, const uint32_t* tiles_touched, uint32_t* point_offsets, uint64_t max_rendered)
+{
+	if (P <= 0)
+		return 0;
+	std::vector<uint32_t> touched(P);
+	std::vector<uint32_t> offsets(P);
+	cudaMemcpy(touched.data(), tiles_touched, P * sizeof(uint32_t), cudaMemcpyDeviceToHost);
+	uint64_t running = 0;
+	for (int i = 0; i < P; ++i)
+	{
+		running += static_cast<uint64_t>(touched[i]);
+		offsets[i] = static_cast<uint32_t>(running);
+	}
+	if (running > max_rendered || running > 0x7fffffffULL)
+	{
+		std::ostringstream oss;
+		oss << "Invalid rasterizer duplicate count: num_rendered=" << running << ", P=" << P;
+		throw std::runtime_error(oss.str());
+	}
+	cudaMemcpy(point_offsets, offsets.data(), P * sizeof(uint32_t), cudaMemcpyHostToDevice);
+	return static_cast<int>(running);
+}
+
+static inline uint64_t gymMixPair(uint64_t key, uint32_t val)
+{
+	uint64_t z = key ^ (static_cast<uint64_t>(val) * 0x9E3779B97F4A7C15ULL);
+	z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+	z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+	return z ^ (z >> 31);
+}
+
+// Verify the sorted (keys_out, vals_out) against (keys_in, vals_in); repair on
+// the host if needed. Returns true if a repair was necessary.
+static bool gymVerifySortPairs(int n, int P, uint32_t num_tiles,
+	const uint64_t* keys_in, uint64_t* keys_out, const uint32_t* vals_in, uint32_t* vals_out)
+{
+	if (n <= 0)
+		return false;
+	std::vector<uint64_t> kin(n), kout(n);
+	std::vector<uint32_t> vin(n), vout(n);
+	cudaMemcpy(kin.data(), keys_in, n * sizeof(uint64_t), cudaMemcpyDeviceToHost);
+	cudaMemcpy(vin.data(), vals_in, n * sizeof(uint32_t), cudaMemcpyDeviceToHost);
+	cudaMemcpy(kout.data(), keys_out, n * sizeof(uint64_t), cudaMemcpyDeviceToHost);
+	cudaMemcpy(vout.data(), vals_out, n * sizeof(uint32_t), cudaMemcpyDeviceToHost);
+	bool ok = true;
+	uint64_t hin = 0, hout = 0;
+	for (int i = 0; i < n; ++i)
+	{
+		hin += gymMixPair(kin[i], vin[i]);
+		hout += gymMixPair(kout[i], vout[i]);
+		if ((i > 0 && kout[i - 1] > kout[i]) || (kout[i] >> 32) > num_tiles || vout[i] >= static_cast<uint32_t>(P))
+			ok = false;
+	}
+	if (ok && hin == hout)
+		return false;
+	std::vector<uint32_t> order(n);
+	std::iota(order.begin(), order.end(), 0u);
+	std::stable_sort(order.begin(), order.end(),
+		[&kin](uint32_t lhs, uint32_t rhs) { return kin[lhs] < kin[rhs]; });
+	for (int i = 0; i < n; ++i)
+	{
+		kout[i] = kin[order[i]];
+		vout[i] = vin[order[i]];
+	}
+	cudaMemcpy(keys_out, kout.data(), n * sizeof(uint64_t), cudaMemcpyHostToDevice);
+	cudaMemcpy(vals_out, vout.data(), n * sizeof(uint32_t), cudaMemcpyHostToDevice);
+	static unsigned long long repairs = 0;
+	++repairs;
+	if ((repairs & (repairs - 1)) == 0)
+		std::cerr << "Repaired rasterizer key sort on host (repair #" << repairs << "): n=" << n << ", P=" << P << std::endl;
+	return true;
+}
+
 int CudaRasterizer::Rasterizer::lite_forward(
 	std::function<char* (size_t)> geometryBuffer,
 	std::function<char* (size_t)> binningBuffer,
@@ -299,11 +383,12 @@ int CudaRasterizer::Rasterizer::lite_forward(
 
 	// Compute prefix sum over full list of touched tile counts by Gaussians
 	// E.g., [2, 3, 0, 2, 1] -> [2, 5, 5, 7, 8]
-	cub::DeviceScan::InclusiveSum(geomState.scanning_space, geomState.scan_size, geomState.tiles_touched, geomState.point_offsets, P);
+	const int host_num_rendered = gymHostInclusiveScan(P, geomState.tiles_touched, geomState.point_offsets,
+		static_cast<uint64_t>(P) * static_cast<uint64_t>(tile_grid.x) * static_cast<uint64_t>(tile_grid.y));
 
 	// Retrieve total number of Gaussian instances to launch and resize aux buffers
 	int num_rendered;
-	cudaMemcpy(&num_rendered, geomState.point_offsets + P - 1, sizeof(int), cudaMemcpyDeviceToHost);
+	num_rendered = host_num_rendered;
 
 	size_t binning_chunk_size = required<BinningState>(num_rendered);
 	char* binning_chunkptr = binningBuffer(binning_chunk_size);
@@ -324,12 +409,18 @@ int CudaRasterizer::Rasterizer::lite_forward(
 	int bit = getHigherMsb(tile_grid.x * tile_grid.y);
 
 	// Sort complete list of (duplicated) Gaussian indices by keys
-	cub::DeviceRadixSort::SortPairs(
-		binningState.list_sorting_space,
-		binningState.sorting_size,
-		binningState.point_list_keys_unsorted, binningState.point_list_keys,
-		binningState.point_list_unsorted, binningState.point_list,
-		num_rendered, 0, 32 + bit);
+	if (num_rendered > 0)
+	{
+		cub::DeviceRadixSort::SortPairs(
+			binningState.list_sorting_space,
+			binningState.sorting_size,
+			binningState.point_list_keys_unsorted, binningState.point_list_keys,
+			binningState.point_list_unsorted, binningState.point_list,
+			num_rendered, 0, 32 + bit);
+		gymVerifySortPairs(num_rendered, P, tile_grid.x * tile_grid.y,
+			binningState.point_list_keys_unsorted, binningState.point_list_keys,
+			binningState.point_list_unsorted, binningState.point_list);
+	}
 
 	cudaMemset(imgState.ranges, 0, tile_grid.x * tile_grid.y * sizeof(uint2));
 
@@ -460,11 +551,12 @@ int CudaRasterizer::Rasterizer::forward(
 	// Compute prefix sum over full list of touched tile counts by Gaussians
 	// E.g., [2, 3, 0, 2, 1] -> [2, 5, 5, 7, 8]
 	//       (tiles_touched) -> (point_offsets)
-	CHECK_CUDA(cub::DeviceScan::InclusiveSum(geomState.scanning_space, geomState.scan_size, geomState.tiles_touched, geomState.point_offsets, P), debug);
+	const int host_num_rendered = gymHostInclusiveScan(P, geomState.tiles_touched, geomState.point_offsets,
+		static_cast<uint64_t>(P) * static_cast<uint64_t>(tile_grid.x) * static_cast<uint64_t>(tile_grid.y));
 
 	// Retrieve total number of Gaussian instances to launch and resize aux buffers
 	int num_rendered;
-	CHECK_CUDA(cudaMemcpy(&num_rendered, geomState.point_offsets + P - 1, sizeof(int), cudaMemcpyDeviceToHost), debug);
+	num_rendered = host_num_rendered;
 
 	// Allocate binning for pairsort
 	size_t binning_chunk_size = required<BinningState>(num_rendered);
@@ -487,12 +579,18 @@ int CudaRasterizer::Rasterizer::forward(
 	int bit = getHigherMsb(tile_grid.x * tile_grid.y);
 
 	// Sort complete list of (duplicated) Gaussian indices by keys
-	CHECK_CUDA(cub::DeviceRadixSort::SortPairs(
-		binningState.list_sorting_space,
-		binningState.sorting_size,
-		binningState.point_list_keys_unsorted, binningState.point_list_keys,
-		binningState.point_list_unsorted, binningState.point_list,
-		num_rendered, 0, 32 + bit), debug);
+	if (num_rendered > 0)
+	{
+		cub::DeviceRadixSort::SortPairs(
+			binningState.list_sorting_space,
+			binningState.sorting_size,
+			binningState.point_list_keys_unsorted, binningState.point_list_keys,
+			binningState.point_list_unsorted, binningState.point_list,
+			num_rendered, 0, 32 + bit);
+		gymVerifySortPairs(num_rendered, P, tile_grid.x * tile_grid.y,
+			binningState.point_list_keys_unsorted, binningState.point_list_keys,
+			binningState.point_list_unsorted, binningState.point_list);
+	}
 	// NOTE: An optional bit subrange [begin_bit, end_bit) ([`0`, `32 + bi`)) of differentiating key bits can be specified.
 	// This can reduce overall sorting overhead and yield a corresponding performance improvement.
 

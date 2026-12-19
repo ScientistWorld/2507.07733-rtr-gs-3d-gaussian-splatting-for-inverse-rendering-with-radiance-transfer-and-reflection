@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim
-notes: ""
+notes: "Hardening check suite v2 (resumable, single-instance lock, stall watchdog): rasterizer fix (host prefix scan + verified CUB sort in both rasterizers; setup.sh rebuilds them); preflight renders+scores the previous reference checkpoint; RTR-GS reference alone with the paper's stage-1 schedule x0.2 (6000 it, densification) + 10000 joint it, 128^3 visibility, HDR maps; new image-based train/test scoring; baselines; shortcut cases; paired stage-2 variants (1k/20k joint, no hybrid loss, 16^3 visibility, 2x resolution) and seeds"

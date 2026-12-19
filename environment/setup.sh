@@ -49,9 +49,14 @@ uv pip install --system --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodule
 # Reinstall the patched rasterizer from source whenever setup is rerun. The
 # scheduler keys off environment files, so this marker forces the overlay to
 # pick up local CUDA source fixes instead of keeping an older built extension.
-# Patch marker: guard forward and backward point-list ids before Gaussian array reads.
+# Patch marker (v3): in both Gaussian rasterizers the forward prefix scan runs on
+# the host and the CUB key sort is verified on the host (exact host sort on a
+# failed check); the device-wide CUB scan left stale output tails here.
+rm -rf "$REPO_ROOT/method/RTR-GS/submodules/rtr_gs-rasterization/build" \
+       "$REPO_ROOT/method/RTR-GS/submodules/diff-gaussian-rasterization/build"
 uv pip uninstall --system rtr_gs_rasterization rtr-gs-rasterization || true
 uv pip install --system --force-reinstall --no-deps --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/rtr_gs-rasterization"
 uv pip install --system --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/gs-ir"
-uv pip install --system --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/diff-gaussian-rasterization"
+uv pip uninstall --system diff_gaussian_rasterization diff-gaussian-rasterization || true
+uv pip install --system --force-reinstall --no-deps --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/diff-gaussian-rasterization"
 uv pip install --system --no-build-isolation "$REPO_ROOT/method/RTR-GS/submodules/nvdiffrast"
