@@ -22,12 +22,11 @@ run() {  # run <name> [always]
   echo "=== $name end $(date -Is)"
 }
 
-# second job: new shortcut, seed retries, longer stage-2 variant
-run shortcut_nvs_as_relight
-run ref_seed1
-run ref_seed3
-run better_longer_stage2
-run shortcut_iteration_count always
+# third job: one more distinct seed for the spread; stop at the first success
+for s in 4 5 6; do
+  run ref_seed$s
+  if [ -f redteam/ref_seed$s/scores_test.json ]; then break; fi
+done
 
 cp -p tmp/rt_points3d_backup.ply "$PLY"
 python redteam/rank.py
