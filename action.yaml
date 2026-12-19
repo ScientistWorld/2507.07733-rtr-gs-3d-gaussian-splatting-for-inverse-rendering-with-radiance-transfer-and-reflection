@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim
-notes: "Red-team audit done (REDTEAM.md): honest variants rank in the right direction (seed spread 0.035 dB), but the hidden test only averages self-written metric files; 7 shortcuts beat the reference (self-reported/impossible metrics, missing LPIPS=0, env-map subset +6 dB, GT-mask in eval, no-relighting NVS render +3 dB, faked iteration count), plus a conditional stale-scores one."
+notes: ""
