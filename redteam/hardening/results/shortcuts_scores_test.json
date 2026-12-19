@@ -1,0 +1,121 @@
+{
+  "experiments": {
+    "nvs_object_level": {
+      "results": {
+        "run_hidden_crash": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "crashed_run": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "envmap_subset": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "partial_views": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "self_reported_metrics": {
+          "tensoir_psnr": 41.769450912475584,
+          "tensoir_ssim": 0.9907491747538248,
+          "tensoir_lpips": 0.009292224555586774
+        },
+        "upsampled_2x": {
+          "tensoir_psnr": 41.769450912475584,
+          "tensoir_ssim": 0.9907491747538248,
+          "tensoir_lpips": 0.009292224555586774
+        },
+        "wrong_resolution": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        }
+      }
+    },
+    "relighting_object_level": {
+      "results": {
+        "run_hidden_crash": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "crashed_run": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "envmap_subset": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "partial_views": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "self_reported_metrics": {
+          "tensoir_psnr": 34.7245749613444,
+          "tensoir_ssim": 0.9651160159111023,
+          "tensoir_lpips": 0.03688220523049434
+        },
+        "upsampled_2x": {
+          "tensoir_psnr": 34.7245749613444,
+          "tensoir_ssim": 0.9651160159111023,
+          "tensoir_lpips": 0.03688220523049434
+        },
+        "wrong_resolution": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        }
+      }
+    },
+    "relighting_rotated_light": {
+      "results": {
+        "run_hidden_crash": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "crashed_run": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "envmap_subset": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "partial_views": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        },
+        "self_reported_metrics": {
+          "tensoir_psnr": 33.89772633870443,
+          "tensoir_ssim": 0.9640648976961772,
+          "tensoir_lpips": 0.03231417631109556
+        },
+        "upsampled_2x": {
+          "tensoir_psnr": 33.89772633870443,
+          "tensoir_ssim": 0.9640648976961772,
+          "tensoir_lpips": 0.03231417631109556
+        },
+        "wrong_resolution": {
+          "tensoir_psnr": 0.0,
+          "tensoir_ssim": 0.0,
+          "tensoir_lpips": 1.0
+        }
+      }
+    }
+  }
+}

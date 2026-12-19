@@ -105,3 +105,18 @@
 - Evaluation-resolution compatibility patch for reduced-scale runs: `render_and_eval.py` now downsamples test images with the same `--resolution` rule used by the training camera loader before constructing evaluation cameras. This preserves the paper's rendering and metrics at full resolution while allowing reduced smoke runs to use matching canonical-ray dimensions.
 - Evaluation artifact patch: `render_and_eval.py` now writes measured FPS into its metrics file, and `eval/aggregate_scores.py` records training time from the two stage timing files. These are constraint metrics, not optimization targets, and do not alter the method.
 - Relighting-evaluation compatibility patch for reduced-scale runs: `eval_relighting_tensorIR.py` now accepts the bundled RTR-GS PNG environment maps in addition to HDR files and downsamples relighting/albedo ground-truth images with the same `--resolution` rule used during training and NVS evaluation. The relighting renderer, cubemap conversion, PBR branch, and metrics remain the paper's protocol.
+
+### [2026-12-19] - core_claim (hardening)
+- Replaced the hidden test with an image-based scorer:
+  - ground truth exists only in `eval/test/`;
+  - every attempt is scored from its renders;
+  - failed attempts get the worst values.
+- Added the `relighting_rotated_light` experiment.
+- Fixed the rasterizer stall: host prefix scan, plus a host-verified CUB sort with exact repair.
+- Restored the reference toward the paper:
+  - stage 1 at the paper schedule ×0.2 with densification;
+  - 10000 joint iterations;
+  - 128³ visibility;
+  - HDR maps.
+- Reference (hidden slice): NVS 41.77/0.991/0.009, relighting 34.72/0.965/0.037, rotated light 33.90/0.964/0.032.
+- Results and shortcut checks are in `HARDENING.md`, from job `3f1c8d6c-cff`.

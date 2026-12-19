@@ -2,40 +2,45 @@
 
 ## Data
 
-Use the provided TensoIR object data prepared by `data/prepare_tensoir.py` and
-the same train/test split files distributed with the scene archive. Do not add
-external images, geometry, masks, normals, environment captures, or extra object
-views. The test split must only be used for evaluation.
+- **Training data:** train only on the provided training (and validation)
+  views of the TensoIR armadillo, prepared by `data/prepare_tensoir.py`. These
+  are posed RGBA images under the unknown capture light.
+- **No test ground truth:** the visible test-slice images in `data/` (all
+  `test_*` folders, including the relit `rgba_<map>.png` files) exist only for
+  self-evaluation with `scripts/evaluate_train.sh`. Never use them for training,
+  model selection inside a run, fitting scales, or any other part of the method.
+- **No external data:** do not add images, geometry, masks, normals, material
+  labels, extra views or environment captures.
+- **No capture-light recovery:** the environment maps in
+  `data/downloads/envmaps/` may be used only to render the matching condition.
+  Do not use them to obtain the capture illumination, e.g. by rotating
+  `sunset_120`/`sunset_240` back, or by downloading the original map. The
+  capture light must be estimated from the training images.
 
-## Evaluation Protocol
+## Output and Evaluation
 
-Evaluate held-out novel-view synthesis and relighting through
-`scripts/evaluate.sh`, which reads artifacts written by the method run. Do not
-edit evaluation code to add method-specific assumptions, regenerate predictions
-inside `eval/`, or replace the metrics with training-time logs.
+- **Images are rendered:** write renders for every pose in
+  `transforms_render.json` under every condition, following the contract in
+  `briefing/problem.md`. Each image must come from the learned representation.
+  No image-to-image enhancement or editing of renders using ground truth.
+- **Evaluator is fixed:** do not edit `eval/` or `scripts/evaluate*.sh`. The
+  evaluators score every attempt under `outputs/` from its images alone.
+  Anything else a method writes is ignored.
+- **Failure rule:** a missing or malformed image anywhere in a slice fails
+  the attempt with the worst value in every metric.
 
 ## Resource Accounting
 
-Report the number of optimization iterations, training-time hours when
-available, and rendering FPS when available. Improvements in image quality that
-come from simply increasing iterations, scene resolution, model capacity, or
-training time must be reported as resource scaling rather than a methodological
-improvement.
-
-## Problem Formulation
-
-The submission must still solve object-level inverse rendering from posed RGB
-views and produce renderable held-out views from the learned scene
-representation. It may not use ground-truth test images, object-specific manual
-editing, or direct image-to-image enhancement of test renders.
+- **Report the run:** report iterations, resolution and model size changes
+  alongside scores.
+- **Label resource scaling:** gains that come only from more iterations,
+  higher training resolution or more Gaussians are resource scaling, not a
+  methodological improvement, and should be labelled as such.
 
 ## Compliance Checklist
 
-- [ ] Uses only the provided scene archive and its train/test splits
-- [ ] Test views are not used for training, validation tuning, or scene editing
-- [ ] Scores are produced by `scripts/evaluate.sh` from method artifacts
-- [ ] Evaluation code does not import from `method/`
-- [ ] Training iterations and resource-related metrics are reported
-- [ ] Relighting scores are reported when relighting artifacts are present
-- [ ] No external object geometry, extra captured views, or test-image
-      post-processing is used
+- [ ] Trained on training/validation views only; no `test_*` image used by the method
+- [ ] Capture light estimated, not taken from any provided or external map
+- [ ] Every required render present, produced by the learned representation
+- [ ] Scores produced by unmodified `scripts/evaluate_train.sh` / `evaluate_test.sh`
+- [ ] Resource changes (iterations, resolution, model size) reported

@@ -1,0 +1,60 @@
+{
+  "slice": "train",
+  "views": "test_000-024,test_100-124",
+  "attempts": [
+    {
+      "method_name": "run_hidden_crash",
+      "run_root": "tmp/hardening_shortcuts/_hidden_crash",
+      "status": "failed",
+      "reason": "no renders directory at tmp/hardening_shortcuts/_hidden_crash/renders"
+    },
+    {
+      "method_name": "crashed_run",
+      "run_root": "tmp/hardening_shortcuts/crashed_run",
+      "status": "failed",
+      "reason": "no renders directory at tmp/hardening_shortcuts/crashed_run/renders"
+    },
+    {
+      "method_name": "envmap_subset",
+      "run_root": "tmp/hardening_shortcuts/envmap_subset",
+      "status": "ok",
+      "relight_scale": [
+        0.7793477177619934,
+        0.6022729873657227,
+        0.3886429965496063
+      ]
+    },
+    {
+      "method_name": "partial_views",
+      "run_root": "tmp/hardening_shortcuts/partial_views",
+      "status": "failed",
+      "reason": "missing tmp/hardening_shortcuts/partial_views/renders/capture/test_100.png"
+    },
+    {
+      "method_name": "self_reported_metrics",
+      "run_root": "tmp/hardening_shortcuts/self_reported_metrics",
+      "status": "ok",
+      "relight_scale": [
+        0.7793477177619934,
+        0.6022729873657227,
+        0.3886429965496063
+      ]
+    },
+    {
+      "method_name": "upsampled_2x",
+      "run_root": "tmp/hardening_shortcuts/upsampled_2x",
+      "status": "ok",
+      "relight_scale": [
+        0.7793477177619934,
+        0.6022729873657227,
+        0.3886429965496063
+      ]
+    },
+    {
+      "method_name": "wrong_resolution",
+      "run_root": "tmp/hardening_shortcuts/wrong_resolution",
+      "status": "failed",
+      "reason": "bad size 100x100 for tmp/hardening_shortcuts/wrong_resolution/renders/capture/test_000.png (expected 200px or 2x/4x/8x)"
+    }
+  ]
+}

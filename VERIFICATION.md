@@ -1,5 +1,9 @@
 # Verification Report
 
+> **Superseded (2026-12-19 hardening):** the evaluation design described below was replaced.
+> The image-based train/test scorers, the rotated-light experiment and the restored reference
+> are documented in `HARDENING.md` and `briefing/evaluation.md`.
+
 ## Initial Assessment
 
 The workspace started at `core_claim`. That milestone is justified: the

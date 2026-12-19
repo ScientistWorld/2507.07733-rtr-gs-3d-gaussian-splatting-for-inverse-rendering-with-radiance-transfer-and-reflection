@@ -31,3 +31,18 @@
 - Re-audited the workspace with paper-method and job-log subagents.
 - Confirmed latest validation passes and `scoring/scores.json` contains artifact-derived NVS and relighting results from the actual two-stage RTR-GS pipeline.
 - Chose not to submit another GPU scale-up because previous longer/second-scale attempts stalled, while the packaged reduced-scale gym already supports the core claim.
+
+## Hardening update (2026-12-19): `core_claim`
+
+**Reference settings.** The reference now runs:
+- stage 1 at the paper's schedule ×0.2 (6000 iterations, with densification, opacity reset and propagation);
+- 10000 joint iterations;
+- 128³ visibility;
+- HDR relighting maps;
+- 5k init points at 200 px.
+
+**Claim.** The reproduction shows the paper's relighting claim on TensoIR armadillo, on the held-out slice:
+- **Relighting:** 34.72 dB on the maps and 33.90 dB on the rotated light, against 29.20 / 28.35 for not relighting and 32.11 / 28.36 for a per-map colour ratio.
+- **Ablation:** removing the hybrid supervision costs 0.66 dB, the same direction as the paper.
+
+See `HARDENING.md`.

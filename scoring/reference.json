@@ -76,9 +76,9 @@
       "results": {
         "RTR-GS": {
           "type": "proposed",
-          "tensoir_psnr": 29.34,
-          "tensoir_ssim": 0.874,
-          "tensoir_lpips": 0.203
+          "tensoir_psnr": 41.7695,
+          "tensoir_ssim": 0.9907,
+          "tensoir_lpips": 0.0093
         },
         "_paper_NeRO": {
           "type": "baseline",
@@ -195,7 +195,7 @@
           "training_iterations": 30000
         }
       },
-      "scale_note": "Scaled setup: TensoIR armadillo only, 80 stage-1 + 10000 joint stage-2 iterations, 5k random init points, 200 px images, held-out slice = 150 of the 200 test views. Paper numbers are context under '_paper_*' keys."
+      "scale_note": "Scaled setup: TensoIR armadillo only; 6000 stage-1 iterations (the paper's 30000-iteration stage-1 schedule x0.2, with densification, opacity reset and normal propagation) + 10000 joint stage-2 iterations (as in the paper); 128^3 visibility (as in the paper); HDR environment maps; 5k random init points; 200 px images; held-out slice = 150 of the 200 test views. Paper numbers are context under '_paper_*' keys."
     },
     "relighting_object_level": {
       "description": "Relighting with the paper's five TensoIR environment maps (bridge, city, fireplace, forest, night): images rendered for held-out test poses under each map, compared with the ground-truth relit views after one per-channel albedo/illumination scale per attempt (paper Table 2, TensoIR column).",
@@ -257,9 +257,9 @@
       "results": {
         "RTR-GS": {
           "type": "proposed",
-          "tensoir_psnr": 25.03,
-          "tensoir_ssim": 0.834,
-          "tensoir_lpips": 0.248
+          "tensoir_psnr": 34.7246,
+          "tensoir_ssim": 0.9651,
+          "tensoir_lpips": 0.0369
         },
         "_paper_TensoIR": {
           "type": "baseline",
@@ -323,14 +323,14 @@
           "training_iterations": 40000
         }
       },
-      "scale_note": "Scaled setup: TensoIR armadillo only, 80 stage-1 + 10000 joint stage-2 iterations, 5k random init points, 200 px images, held-out slice = 150 of the 200 test views. Paper numbers are context under '_paper_*' keys. The albedo scale is fit in image space by the evaluator instead of from predicted albedo."
+      "scale_note": "Scaled setup: TensoIR armadillo only; 6000 stage-1 iterations (the paper's 30000-iteration stage-1 schedule x0.2, with densification, opacity reset and normal propagation) + 10000 joint stage-2 iterations (as in the paper); 128^3 visibility (as in the paper); HDR environment maps; 5k random init points; 200 px images; held-out slice = 150 of the 200 test views. Paper numbers are context under '_paper_*' keys. The albedo/illumination scale is fit in image space by the evaluator (one per-channel scale per attempt) instead of from predicted albedo."
     },
     "relighting_rotated_light": {
       "description": "Relighting with the capture illumination rotated about the vertical axis (TensoIR 'sunset' rotated by 240 degrees on the held-out slice, 120 degrees on the visible slice): same light energy and spectrum as the capture, but shadows and shading directions move, so it cannot be passed by re-using capture-light appearance. Held-out test poses, same albedo/illumination scale as relighting_object_level. Not in the paper; added where its relighting evaluation is weakest (its maps resemble the capture light on this object).",
       "source": "gym extension of Table 2 protocol (TensoIR rotated-light ground truth)",
       "weight": 0.2998,
       "primary_metric": "tensoir_psnr",
-      "scale_note": "Scaled setup: TensoIR armadillo only, 80 stage-1 + 10000 joint stage-2 iterations, 5k random init points, 200 px images, held-out slice = 150 of the 200 test views. Paper numbers are context under '_paper_*' keys.",
+      "scale_note": "Scaled setup: TensoIR armadillo only; 6000 stage-1 iterations (the paper's 30000-iteration stage-1 schedule x0.2, with densification, opacity reset and normal propagation) + 10000 joint stage-2 iterations (as in the paper); 128^3 visibility (as in the paper); HDR environment maps; 5k random init points; 200 px images; held-out slice = 150 of the 200 test views. Paper numbers are context under '_paper_*' keys. Uses the same evaluator-fit scale as relighting_object_level.",
       "metrics": {
         "tensoir_psnr": {
           "higher_is_better": true,
@@ -351,9 +351,9 @@
       "results": {
         "RTR-GS": {
           "type": "proposed",
-          "tensoir_psnr": 25.0,
-          "tensoir_ssim": 0.83,
-          "tensoir_lpips": 0.25
+          "tensoir_psnr": 33.8977,
+          "tensoir_ssim": 0.9641,
+          "tensoir_lpips": 0.0323
         }
       }
     },

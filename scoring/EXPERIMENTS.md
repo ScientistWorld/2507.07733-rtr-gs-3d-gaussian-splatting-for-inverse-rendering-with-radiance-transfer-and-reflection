@@ -1,20 +1,28 @@
 # Experiment Overview
 
+All three experiments are scored only from images rendered for test camera
+poses (see `briefing/evaluation.md` for the slices and metrics).
+
 ## nvs_object_level
 
-Tests whether an object-level inverse-rendering system can learn a scene from
-training views and render held-out novel views with high image fidelity. This is
-the minimum experiment for the paper's central claim because it measures the
-visible reconstruction quality that the method must maintain while estimating a
-relightable representation. The experiment also records resource-related
-constraints so improvements cannot come only from spending substantially more
-training time or iterations.
+Tests whether a representation learned from the training views reproduces
+held-out views under the illumination the object was captured in. This is the
+reconstruction side of the problem. It is the constraint that relighting gains
+must not come at the expense of plain view-synthesis fidelity.
 
 ## relighting_object_level
 
-Tests whether the learned object representation remains useful when illumination
-changes after training. The experiment compares rendered relit images against
-held-out relighting targets and reports the same image-fidelity metrics used by
-the paper's relighting table. This complements novel-view synthesis: a system
-that only memorizes training-view appearance can score well on reconstruction
-but should not satisfy this target unless it also supports illumination changes.
+Tests whether the learned representation stays correct when the illumination
+changes after training. Held-out views are rendered under environment maps not
+seen in training, and compared with ground-truth relit images after one global
+per-channel colour/intensity scale. A system that only memorises
+capture-light appearance does not pass this experiment.
+
+## relighting_rotated_light
+
+Tests relighting where it is hardest to fake. The new light is the capture
+illumination rotated about the vertical axis, so it has the same energy and
+spectrum, but shadows and shading directions move. Re-using capture-light
+appearance, or a global colour change of it, scores poorly here. Only a correct
+separation of shading from surface colour helps. The scale is the same one used
+for `relighting_object_level`.

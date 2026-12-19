@@ -1,0 +1,34 @@
+{
+  "ground_truth_capture_image_as_prediction": {
+    "results": {
+      "nvs_object_level": {
+        "tensoir_psnr": 44.2557787322998,
+        "tensoir_ssim": 0.9963577520847321,
+        "tensoir_lpips": 0.002138366641011089
+      },
+      "relighting_object_level": {
+        "tensoir_psnr": 29.19199966430664,
+        "tensoir_ssim": 0.9321811485290528,
+        "tensoir_lpips": 0.04556128511577845
+      },
+      "relighting_rotated_light": {
+        "tensoir_psnr": 28.42110866546631,
+        "tensoir_ssim": 0.9369315445423126,
+        "tensoir_lpips": 0.04487793025871118
+      }
+    },
+    "scale": [
+      0.7382410168647766,
+      0.6462742686271667,
+      0.5797426700592041
+    ]
+  },
+  "unaligned_psnr_capture_vs_condition": {
+    "bridge": 28.749834060668945,
+    "city": 28.40436553955078,
+    "fireplace": 25.511140823364258,
+    "forest": 31.815258026123047,
+    "night": 24.840667724609375,
+    "sunset_240": 27.91227149963379
+  }
+}

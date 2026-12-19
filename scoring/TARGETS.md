@@ -1,32 +1,46 @@
 # Evaluation Targets
 
-## Primary: nvs_object_level
+Every target below is an experiment in `scoring/scores.json`. The scores come
+from `bash scripts/evaluate.sh` (visible slice: `scripts/evaluate_train.sh`;
+hidden slice: `scripts/evaluate_test.sh`). Both scripts take no arguments and
+score every attempt under `outputs/`.
 
-Tests whether the reproduced system reconstructs object-level scenes well enough
-to synthesize held-out views under the same dataset family used for the paper's
-headline inverse-rendering comparison.
+| Experiment | Kind | Metrics |
+|---|---|---|
+| `nvs_object_level` | constraint | `tensoir_psnr` ↑ (primary), `tensoir_ssim` ↑, `tensoir_lpips` ↓ |
+| `relighting_object_level` | benefit | `tensoir_psnr` ↑ (primary), `tensoir_ssim` ↑, `tensoir_lpips` ↓ |
+| `relighting_rotated_light` | benefit | `tensoir_psnr` ↑ (primary), `tensoir_ssim` ↑, `tensoir_lpips` ↓ |
 
-- **Metric**: `tensoir_psnr` (higher is better)
-- **Supporting benefit metrics**: `tensoir_ssim` (higher is better) and
-  `tensoir_lpips` (lower is better)
-- **Constraint metrics**: `training_iterations` should not be increased without
-  reporting the change. `training_time_hours` and `fps` are retained only as
-  hardware-dependent context fields, not scored optimization targets.
-- **How to run**: produce artifacts under a run directory, then run
-  `bash scripts/evaluate.sh <run_root> <method_name> <object>`.
+## Experiments
 
-## Primary: relighting_object_level
+### nvs_object_level (constraint)
 
-Tests whether the learned object representation can render the same scene under
-held-out illumination conditions, matching the relighting side of the paper's
-core inverse-rendering claim.
+Held-out novel views under the capture light. Gains in relighting should not
+come from giving up view-synthesis quality.
+- **Reference:** 41.77 / 0.991 / 0.009.
+- **Paper average over four TensoIR objects:** 39.17 / 0.985 / 0.021.
 
-- **Metric**: `tensoir_psnr` averaged over available relighting environments
-  (higher is better)
-- **Supporting benefit metrics**: `tensoir_ssim` (higher is better) and
-  `tensoir_lpips` (lower is better)
-- **Constraint metrics**: `training_iterations` should be reported so relighting
-  gains cannot be obtained silently by scaling optimization far beyond the
-  reproduced setting.
-- **How to run**: produce relighting artifacts under the same run directory,
-  then run `bash scripts/evaluate.sh <run_root> <method_name> <object>`.
+### relighting_object_level (benefit)
+
+Held-out views relit with the paper's five TensoIR environment maps, after the
+evaluator's shared per-channel scale.
+- **Reference:** 34.72 / 0.965 / 0.037.
+- **Paper:** 30.10 / 0.944 / 0.053.
+
+### relighting_rotated_light (benefit)
+
+Held-out views relit with the capture light rotated by 240°, using the same
+scale. This experiment is not in the paper.
+- **Reference:** 33.90 / 0.964 / 0.032.
+
+## Context
+
+The reference numbers above are the gym reference (`RTR-GS` in
+`scoring/reference.json`). Simple non-relighting baselines score well below it
+on the held-out slice:
+- **Capture-light render copied to every map:** 29.20 / 0.931 / 0.049 on the
+  maps, 28.35 on the rotated light.
+- **Capture render with a per-map colour ratio:** 32.11 / 0.951 / 0.043 on the
+  maps, 28.36 on the rotated light.
+
+A failed attempt (any required image missing) scores 0 / 0 / 1 everywhere.

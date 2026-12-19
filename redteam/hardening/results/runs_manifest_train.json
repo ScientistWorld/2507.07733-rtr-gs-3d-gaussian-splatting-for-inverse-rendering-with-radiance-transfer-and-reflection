@@ -1,0 +1,136 @@
+{
+  "slice": "train",
+  "views": "test_000-024,test_100-124",
+  "attempts": [
+    {
+      "method_name": "baseline_ambient_ratio",
+      "run_root": "tmp/hardening_runs/baseline_ambient_ratio",
+      "status": "ok",
+      "relight_scale": [
+        4.524713516235352,
+        3.584415912628174,
+        2.2509665489196777
+      ]
+    },
+    {
+      "method_name": "baseline_black",
+      "run_root": "tmp/hardening_runs/baseline_black",
+      "status": "ok",
+      "relight_scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "method_name": "baseline_no_relight",
+      "run_root": "tmp/hardening_runs/baseline_no_relight",
+      "status": "ok",
+      "relight_scale": [
+        2.7401444911956787,
+        2.1068379878997803,
+        1.5728667974472046
+      ]
+    },
+    {
+      "method_name": "better_joint_20k",
+      "run_root": "tmp/hardening_runs/better_joint_20k",
+      "status": "ok",
+      "relight_scale": [
+        1.042022466659546,
+        0.7957503199577332,
+        0.506109893321991
+      ]
+    },
+    {
+      "method_name": "better_res2",
+      "run_root": "tmp/hardening_runs/better_res2",
+      "status": "ok",
+      "relight_scale": [
+        0.7147248983383179,
+        0.5596016049385071,
+        0.3704029321670532
+      ]
+    },
+    {
+      "method_name": "previous_reference_hdr",
+      "run_root": "tmp/hardening_runs/previous_reference_hdr",
+      "status": "ok",
+      "relight_scale": [
+        2.660553216934204,
+        1.2836886644363403,
+        0.7388430833816528
+      ]
+    },
+    {
+      "method_name": "previous_reference_ldr",
+      "run_root": "tmp/hardening_runs/previous_reference_ldr",
+      "status": "ok",
+      "relight_scale": [
+        3.492140769958496,
+        1.7402756214141846,
+        1.1305500268936157
+      ]
+    },
+    {
+      "method_name": "ref_seed2",
+      "run_root": "tmp/hardening_runs/ref_seed2",
+      "status": "ok",
+      "relight_scale": [
+        0.780247688293457,
+        0.6008501648902893,
+        0.3869238793849945
+      ]
+    },
+    {
+      "method_name": "ref_stage2_seed2",
+      "run_root": "tmp/hardening_runs/ref_stage2_seed2",
+      "status": "ok",
+      "relight_scale": [
+        0.7922590374946594,
+        0.6100935935974121,
+        0.393269807100296
+      ]
+    },
+    {
+      "method_name": "reference_ldr_maps",
+      "run_root": "tmp/hardening_runs/reference_ldr_maps",
+      "status": "ok",
+      "relight_scale": [
+        0.9718598127365112,
+        0.8474474549293518,
+        0.6646913290023804
+      ]
+    },
+    {
+      "method_name": "weaker_joint_1k",
+      "run_root": "tmp/hardening_runs/weaker_joint_1k",
+      "status": "ok",
+      "relight_scale": [
+        0.34640422463417053,
+        0.175400972366333,
+        0.10126929730176926
+      ]
+    },
+    {
+      "method_name": "weaker_no_hybrid",
+      "run_root": "tmp/hardening_runs/weaker_no_hybrid",
+      "status": "ok",
+      "relight_scale": [
+        0.8826193809509277,
+        0.6796776056289673,
+        0.4397789239883423
+      ]
+    },
+    {
+      "method_name": "weaker_occ16",
+      "run_root": "tmp/hardening_runs/weaker_occ16",
+      "status": "ok",
+      "relight_scale": [
+        0.7958710789680481,
+        0.6131969690322876,
+        0.3956468999385834
+      ]
+    }
+  ]
+}

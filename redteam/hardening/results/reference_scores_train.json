@@ -1,0 +1,31 @@
+{
+  "experiments": {
+    "nvs_object_level": {
+      "results": {
+        "RTR-GS": {
+          "tensoir_psnr": 40.49768852233887,
+          "tensoir_ssim": 0.9875720643997192,
+          "tensoir_lpips": 0.011246426040306687
+        }
+      }
+    },
+    "relighting_object_level": {
+      "results": {
+        "RTR-GS": {
+          "tensoir_psnr": 31.559293518066408,
+          "tensoir_ssim": 0.9529537260532379,
+          "tensoir_lpips": 0.03944730138406158
+        }
+      }
+    },
+    "relighting_rotated_light": {
+      "results": {
+        "RTR-GS": {
+          "tensoir_psnr": 34.737772674560546,
+          "tensoir_ssim": 0.9684972357749939,
+          "tensoir_lpips": 0.03816351354122162
+        }
+      }
+    }
+  }
+}

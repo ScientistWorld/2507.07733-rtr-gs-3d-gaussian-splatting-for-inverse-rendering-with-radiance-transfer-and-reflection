@@ -1,5 +1,9 @@
 # Train/Test Evaluation Design Notes
 
+> **Superseded (2026-12-19 hardening):** the evaluation design described below was replaced.
+> The image-based train/test scorers, the rotated-light experiment and the restored reference
+> are documented in `HARDENING.md` and `briefing/evaluation.md`.
+
 ## Checked
 
 - Read `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` side by side. The train script invokes `eval/train/evaluate.py` and writes `scoring/scores_train.json`; the test script invokes `eval/test/evaluate.py` and writes `scoring/scores_test.json`.

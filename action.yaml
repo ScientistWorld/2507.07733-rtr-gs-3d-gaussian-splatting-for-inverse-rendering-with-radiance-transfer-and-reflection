@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Hardening check suite v2 (resumable, single-instance lock, stall watchdog): rasterizer fix (host prefix scan + verified CUB sort in both rasterizers; setup.sh rebuilds them); preflight renders+scores the previous reference checkpoint; RTR-GS reference alone with the paper's stage-1 schedule x0.2 (6000 it, densification) + 10000 joint it, 128^3 visibility, HDR maps; new image-based train/test scoring; baselines; shortcut cases; paired stage-2 variants (1k/20k joint, no hybrid loss, 16^3 visibility, 2x resolution) and seeds"
+notes: "Hardening done. Hidden test now scores rendered images against ground truth kept only in eval/test (all attempts scored, failed attempts get worst values, stale scores deleted); added relighting_rotated_light; rasterizer stall fixed (host scan + verified CUB sort); reference restored toward the paper (stage 1 at paper schedule x0.2 with densification, 10000 joint iterations, 128^3 visibility, HDR maps). Reference test: NVS 41.77/0.991/0.009, relight 34.72/0.965/0.037, rotated 33.90/0.964/0.032. Better variant (2x res) +0.6 dB, no-hybrid ablation -0.66 dB, seed noise <=0.1 dB, closed-form baselines >=2.6 dB below; all structural shortcuts score worst. Details in HARDENING.md."

@@ -1,0 +1,211 @@
+{
+  "experiments": {
+    "nvs_object_level": {
+      "results": {
+        "baseline_ambient_ratio": {
+          "tensoir_psnr": 41.769450912475584,
+          "tensoir_ssim": 0.9907491747538248,
+          "tensoir_lpips": 0.009292224555586774
+        },
+        "baseline_black": {
+          "tensoir_psnr": 20.325303421020507,
+          "tensoir_ssim": 0.7850631892681121,
+          "tensoir_lpips": 0.2761784428358078
+        },
+        "baseline_no_relight": {
+          "tensoir_psnr": 41.769450912475584,
+          "tensoir_ssim": 0.9907491747538248,
+          "tensoir_lpips": 0.009292224555586774
+        },
+        "better_joint_20k": {
+          "tensoir_psnr": 41.96091906229655,
+          "tensoir_ssim": 0.9910388795534769,
+          "tensoir_lpips": 0.00918257976261278
+        },
+        "better_res2": {
+          "tensoir_psnr": 42.67243031819662,
+          "tensoir_ssim": 0.9929173938433329,
+          "tensoir_lpips": 0.005538203643324475
+        },
+        "previous_reference_hdr": {
+          "tensoir_psnr": 29.610661506652832,
+          "tensoir_ssim": 0.9208908605575562,
+          "tensoir_lpips": 0.10703879569967588
+        },
+        "previous_reference_ldr": {
+          "tensoir_psnr": 29.610661506652832,
+          "tensoir_ssim": 0.9208908605575562,
+          "tensoir_lpips": 0.10703879569967588
+        },
+        "ref_seed2": {
+          "tensoir_psnr": 41.82924692789714,
+          "tensoir_ssim": 0.9908029552300771,
+          "tensoir_lpips": 0.009378600070873896
+        },
+        "ref_stage2_seed2": {
+          "tensoir_psnr": 41.82938789367676,
+          "tensoir_ssim": 0.9908047954241435,
+          "tensoir_lpips": 0.009277043680970867
+        },
+        "reference_ldr_maps": {
+          "tensoir_psnr": 41.769450912475584,
+          "tensoir_ssim": 0.9907491747538248,
+          "tensoir_lpips": 0.009292224555586774
+        },
+        "weaker_joint_1k": {
+          "tensoir_psnr": 41.25678723653157,
+          "tensoir_ssim": 0.9892247267564138,
+          "tensoir_lpips": 0.011902704443782568
+        },
+        "weaker_no_hybrid": {
+          "tensoir_psnr": 41.594389012654624,
+          "tensoir_ssim": 0.9903374556700388,
+          "tensoir_lpips": 0.009858463446920117
+        },
+        "weaker_occ16": {
+          "tensoir_psnr": 41.80603848775228,
+          "tensoir_ssim": 0.9907560880978902,
+          "tensoir_lpips": 0.009383709436903398
+        }
+      }
+    },
+    "relighting_object_level": {
+      "results": {
+        "baseline_ambient_ratio": {
+          "tensoir_psnr": 32.10828530375163,
+          "tensoir_ssim": 0.9509884004592896,
+          "tensoir_lpips": 0.043296869573493796
+        },
+        "baseline_black": {
+          "tensoir_psnr": 22.402376085917155,
+          "tensoir_ssim": 0.7987710739771525,
+          "tensoir_lpips": 0.2714367426832517
+        },
+        "baseline_no_relight": {
+          "tensoir_psnr": 29.20371398417155,
+          "tensoir_ssim": 0.9309179131984711,
+          "tensoir_lpips": 0.04868304903556903
+        },
+        "better_joint_20k": {
+          "tensoir_psnr": 34.454047978719075,
+          "tensoir_ssim": 0.9649636072317759,
+          "tensoir_lpips": 0.037147453486919405
+        },
+        "better_res2": {
+          "tensoir_psnr": 35.3275154469808,
+          "tensoir_ssim": 0.969534015973409,
+          "tensoir_lpips": 0.03193709676216046
+        },
+        "previous_reference_hdr": {
+          "tensoir_psnr": 24.15597767384847,
+          "tensoir_ssim": 0.8974608422120413,
+          "tensoir_lpips": 0.10763444289565087
+        },
+        "previous_reference_ldr": {
+          "tensoir_psnr": 25.862225257873536,
+          "tensoir_ssim": 0.9045456329981486,
+          "tensoir_lpips": 0.10306075538198153
+        },
+        "ref_seed2": {
+          "tensoir_psnr": 34.708641342163084,
+          "tensoir_ssim": 0.9652860356171926,
+          "tensoir_lpips": 0.03695682755609354
+        },
+        "ref_stage2_seed2": {
+          "tensoir_psnr": 34.6259207611084,
+          "tensoir_ssim": 0.9648134263356527,
+          "tensoir_lpips": 0.037251361730198065
+        },
+        "reference_ldr_maps": {
+          "tensoir_psnr": 33.668688331604,
+          "tensoir_ssim": 0.9589944177468618,
+          "tensoir_lpips": 0.0388059137960275
+        },
+        "weaker_joint_1k": {
+          "tensoir_psnr": 35.62344080607097,
+          "tensoir_ssim": 0.9658255565166474,
+          "tensoir_lpips": 0.038005918882787225
+        },
+        "weaker_no_hybrid": {
+          "tensoir_psnr": 34.06281647745768,
+          "tensoir_ssim": 0.9619930721918741,
+          "tensoir_lpips": 0.03872712141027053
+        },
+        "weaker_occ16": {
+          "tensoir_psnr": 34.680265380859375,
+          "tensoir_ssim": 0.9650859638055166,
+          "tensoir_lpips": 0.037091546361645064
+        }
+      }
+    },
+    "relighting_rotated_light": {
+      "results": {
+        "baseline_ambient_ratio": {
+          "tensoir_psnr": 28.356282602945964,
+          "tensoir_ssim": 0.9394196903705597,
+          "tensoir_lpips": 0.04644383025666078
+        },
+        "baseline_black": {
+          "tensoir_psnr": 20.956503969828287,
+          "tensoir_ssim": 0.7852196315924327,
+          "tensoir_lpips": 0.2735768546660741
+        },
+        "baseline_no_relight": {
+          "tensoir_psnr": 28.348090756734212,
+          "tensoir_ssim": 0.9346914374828339,
+          "tensoir_lpips": 0.04798322369654973
+        },
+        "better_joint_20k": {
+          "tensoir_psnr": 33.80416333516439,
+          "tensoir_ssim": 0.9639907153447469,
+          "tensoir_lpips": 0.032679601795971396
+        },
+        "better_res2": {
+          "tensoir_psnr": 34.48837023417155,
+          "tensoir_ssim": 0.9684264234701793,
+          "tensoir_lpips": 0.028295980679492155
+        },
+        "previous_reference_hdr": {
+          "tensoir_psnr": 22.997863960266113,
+          "tensoir_ssim": 0.9019235924879709,
+          "tensoir_lpips": 0.1021992652118206
+        },
+        "previous_reference_ldr": {
+          "tensoir_psnr": 21.406013374328612,
+          "tensoir_ssim": 0.9017245562871298,
+          "tensoir_lpips": 0.1023168584704399
+        },
+        "ref_seed2": {
+          "tensoir_psnr": 33.90812409718831,
+          "tensoir_ssim": 0.9639635904630025,
+          "tensoir_lpips": 0.03258724571516117
+        },
+        "ref_stage2_seed2": {
+          "tensoir_psnr": 33.80059941609701,
+          "tensoir_ssim": 0.9636794825394949,
+          "tensoir_lpips": 0.03265555080026388
+        },
+        "reference_ldr_maps": {
+          "tensoir_psnr": 29.33543888092041,
+          "tensoir_ssim": 0.9563352155685425,
+          "tensoir_lpips": 0.034848840758204463
+        },
+        "weaker_joint_1k": {
+          "tensoir_psnr": 35.02007237752279,
+          "tensoir_ssim": 0.9684993060429891,
+          "tensoir_lpips": 0.03113643697152535
+        },
+        "weaker_no_hybrid": {
+          "tensoir_psnr": 33.24178961435954,
+          "tensoir_ssim": 0.9605675295988718,
+          "tensoir_lpips": 0.03386022285868724
+        },
+        "weaker_occ16": {
+          "tensoir_psnr": 33.840182813008624,
+          "tensoir_ssim": 0.9639665047327678,
+          "tensoir_lpips": 0.03250636771321297
+        }
+      }
+    }
+  }
+}
