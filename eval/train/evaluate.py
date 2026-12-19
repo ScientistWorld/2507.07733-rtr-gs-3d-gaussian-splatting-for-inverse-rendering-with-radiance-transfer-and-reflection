@@ -1,196 +1,343 @@
 #!/usr/bin/env python3
-"""Visible train-slice scorer for RTR-GS-style artifacts.
+"""Visible-slice scorer (the slice a method may develop against).
 
-This evaluator imports nothing from method/. It reads metrics already produced
-under each run root and writes scoring/scores_train.json when invoked.
+Same measurement as the held-out scorer, on the 50 visible test views
+(test_000-024 and test_100-124) whose ground truth ships in
+data/downloads/tensoir/armadillo/, under the capture light, the visible
+relighting maps (courtyard, snow) and the capture light rotated by 120 degrees.
+
+Output contract:
+    outputs/<attempt>/renders/<condition>/<view_id>.png
+      condition: "capture" (the training illumination, i.e. novel views) or the
+                 name of an environment map in data/downloads/envmaps/
+      view_id:   test_000 ... test_199 (poses in transforms_render.json)
+      image:     8- or 16-bit RGB/RGBA PNG, square, 200 px or 2x / 4x / 8x
+                 that size (box-downsampled here); background black. Alpha in
+                 the prediction is ignored.
+
+Only the PNG renders are read. A missing or unreadable image anywhere in the
+slice fails the attempt, and a failed attempt gets the worst value of every
+metric of every experiment.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import re
+import math
+import os
+import sys
 from pathlib import Path
-from statistics import mean
+
+import cv2
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+WORKSPACE = Path(__file__).resolve().parents[2]
+
+VISIBLE_VIEWS = [f"test_{i:03d}" for i in list(range(0, 25)) + list(range(100, 125))]
+EXPERIMENTS = {
+    "nvs_object_level": {"conditions": ["capture"], "align": False},
+    "relighting_object_level": {
+        "conditions": ["courtyard", "snow"],
+        "align": True,
+    },
+    "relighting_rotated_light": {"conditions": ["sunset_120"], "align": True},
+}
+EVAL_RES = 200
+SOURCE_RES = 800
+ALLOWED_FACTORS = (1, 2, 4, 8)
+WORST = {"tensoir_psnr": 0.0, "tensoir_ssim": 0.0, "tensoir_lpips": 1.0}
+SCALE_CLAMP = (0.1, 10.0)
 
 
-FLOAT_RE = re.compile(r"([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)")
-CHECKPOINT_RE = re.compile(r"chkpnt(\d+)\.pth$")
+# ----------------------------------------------------------------------------
+# image helpers
+# ----------------------------------------------------------------------------
 
-
-def read_metrics(path: Path) -> dict[str, float]:
-    metrics: dict[str, float] = {}
-    if not path.exists():
-        return metrics
-    for line in path.read_text().splitlines():
-        if ":" not in line:
-            continue
-        key, value = line.split(":", 1)
-        match = FLOAT_RE.search(value)
-        if match:
-            metrics[key.strip()] = float(match.group(1))
-    return metrics
-
-
-def discover_run_roots(outputs_root: Path, object_name: str | None) -> list[Path]:
-    roots: list[Path] = []
-    if not outputs_root.exists():
-        return roots
-    for stage2 in sorted(outputs_root.rglob("stage2")):
-        run_root = stage2.parent
-        if object_name and run_root.name != object_name:
-            continue
-        if any((stage2 / "test_rli").glob("metric_*.txt")):
-            roots.append(run_root)
-    return roots
-
-
-def infer_method_name(run_root: Path, outputs_root: Path) -> str:
-    try:
-        rel = run_root.relative_to(outputs_root)
-    except ValueError:
-        rel = run_root
-    if len(rel.parts) >= 1:
-        return rel.parts[0]
-    return run_root.name
-
-
-def unique_method_name(name: str, run_root: Path, used: set[str]) -> str:
-    if name not in used:
-        used.add(name)
-        return name
-    candidate = f"{name}_{run_root.name}"
-    index = 2
-    while candidate in used:
-        candidate = f"{name}_{run_root.name}_{index}"
-        index += 1
-    used.add(candidate)
-    return candidate
-
-
-def method_names_from_scores(path: Path) -> list[str]:
-    if not path.exists():
-        return []
-    data = json.loads(path.read_text())
-    names: list[str] = []
-    seen: set[str] = set()
-    for payload in data.get("experiments", {}).values():
-        for method_name in payload.get("results", {}).keys():
-            if method_name not in seen:
-                names.append(method_name)
-                seen.add(method_name)
-    return names
-
-
-def infer_stage2_iters(run_root: Path) -> int | None:
-    checkpoint_dir = run_root / "stage2" / "checkpoint"
-    if not checkpoint_dir.exists():
+def decode_png(buf: bytes) -> np.ndarray | None:
+    arr = np.frombuffer(buf, dtype=np.uint8)
+    img = cv2.imdecode(arr, cv2.IMREAD_UNCHANGED)
+    if img is None:
         return None
-    iterations: list[int] = []
-    for checkpoint in checkpoint_dir.glob("chkpnt*.pth"):
-        match = CHECKPOINT_RE.match(checkpoint.name)
-        if match:
-            iterations.append(int(match.group(1)))
-    return max(iterations) if iterations else None
+    if img.dtype == np.uint8:
+        img = img.astype(np.float32) / 255.0
+    elif img.dtype == np.uint16:
+        img = img.astype(np.float32) / 65535.0
+    else:
+        return None
+    if img.ndim != 3 or img.shape[2] not in (3, 4):
+        return None
+    if img.shape[2] == 4:
+        img = img[..., [2, 1, 0, 3]]
+    else:
+        img = img[..., [2, 1, 0]]
+    return img
 
 
-def relighting_train_files(run_root: Path) -> list[Path]:
-    files = sorted((run_root / "stage2" / "test_rli").glob("metric_*.txt"))
-    if len(files) <= 1:
-        return files
-    return files[::2]
+def box_down(img: np.ndarray, factor: int) -> np.ndarray:
+    if factor == 1:
+        return img
+    h, w, c = img.shape
+    return img.reshape(h // factor, factor, w // factor, factor, c).mean(axis=(1, 3))
 
 
-def aggregate_run(
-    run_root: Path,
-    stage1_iters: int | None,
-    stage2_iters: int | None,
-) -> dict[str, dict[str, float | int]]:
-    inferred_stage2_iters = stage2_iters if stage2_iters is not None else infer_stage2_iters(run_root)
-    scores: dict[str, dict[str, float | int]] = {}
+def srgb_to_linear(x: torch.Tensor) -> torch.Tensor:
+    return torch.where(x <= 0.04045, x / 12.92, ((x.clamp(min=0) + 0.055) / 1.055) ** 2.4)
 
-    relight_metrics = [
-        metrics
-        for metrics in (read_metrics(path) for path in relighting_train_files(run_root))
-        if "psnr_pbr" in metrics
-    ]
-    if relight_metrics:
-        relighting: dict[str, float | int] = {
-            "tensoir_psnr": mean(m["psnr_pbr"] for m in relight_metrics),
-            "tensoir_ssim": mean(m.get("ssim_pbr", 0.0) for m in relight_metrics),
-            "tensoir_lpips": mean(m.get("lpips_pbr", 0.0) for m in relight_metrics),
+
+def linear_to_srgb(x: torch.Tensor) -> torch.Tensor:
+    x = x.clamp(0.0, 1.0)
+    return torch.where(x <= 0.0031308, x * 12.92, 1.055 * x.clamp(min=1e-12) ** (1.0 / 2.4) - 0.055)
+
+
+# ----------------------------------------------------------------------------
+# ground truth (in memory only)
+# ----------------------------------------------------------------------------
+
+def load_ground_truth(scene: Path) -> dict[tuple[str, str], tuple[np.ndarray, np.ndarray]]:
+    if not (scene / "transforms_render.json").is_file():
+        raise SystemExit(f"Visible scene data not found: {scene} (run scripts/download.sh)")
+    conditions = sorted({c for e in EXPERIMENTS.values() for c in e["conditions"]})
+    gt: dict[tuple[str, str], tuple[np.ndarray, np.ndarray]] = {}
+    for cond in conditions:
+        suffix = "" if cond == "capture" else f"_{cond}"
+        for view in VISIBLE_VIEWS:
+            path = scene / view / f"rgba{suffix}.png"
+            img = decode_png(path.read_bytes()) if path.is_file() else None
+            if img is None or img.shape[2] != 4:
+                raise SystemExit(f"Bad visible ground-truth image {path}")
+            factor = img.shape[0] // EVAL_RES
+            rgba = box_down(np.concatenate([img[..., :3] * img[..., 3:4], img[..., 3:4]], -1), factor)
+            gt[(cond, view)] = (rgba[..., :3].astype(np.float32), rgba[..., 3:4].astype(np.float32))
+    return gt
+
+
+# ----------------------------------------------------------------------------
+# metrics
+# ----------------------------------------------------------------------------
+
+class LPIPSVGG(torch.nn.Module):
+    """LPIPS v0.1 (VGG16), fed images in [0, 1] like the paper's evaluation code."""
+
+    def __init__(self, weights_dir: Path):
+        super().__init__()
+        import torchvision
+
+        vgg = torchvision.models.vgg16()
+        vgg.load_state_dict(torch.load(weights_dir / "vgg16-397923af.pth", map_location="cpu"))
+        self.layers = vgg.features.eval()
+        self.targets = [4, 9, 16, 23, 30]
+        lin = torch.load(weights_dir / "vgg.pth", map_location="cpu")
+        weights = []
+        for i in range(5):
+            keys = [k for k in lin if k.startswith(f"lin{i}.") and k.endswith("weight")]
+            if len(keys) != 1:
+                raise SystemExit(f"Unexpected LPIPS weight file layout: {list(lin)}")
+            weights.append(lin[keys[0]].float())
+        self.lins = torch.nn.ParameterList([torch.nn.Parameter(w, requires_grad=False) for w in weights])
+        self.register_buffer("shift", torch.tensor([-0.030, -0.088, -0.188])[None, :, None, None])
+        self.register_buffer("scale", torch.tensor([0.458, 0.448, 0.450])[None, :, None, None])
+        for p in self.parameters():
+            p.requires_grad_(False)
+
+    def _features(self, x: torch.Tensor) -> list[torch.Tensor]:
+        x = (x - self.shift) / self.scale
+        out = []
+        for i, layer in enumerate(self.layers, 1):
+            x = layer(x)
+            if i in self.targets:
+                out.append(x / (torch.sqrt(torch.sum(x ** 2, dim=1, keepdim=True)) + 1e-10))
+                if len(out) == len(self.targets):
+                    break
+        return out
+
+    def forward(self, x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+        total = torch.zeros(x.shape[0], device=x.device)
+        for fx, fy, w in zip(self._features(x), self._features(y), self.lins):
+            total = total + F.conv2d((fx - fy) ** 2, w).mean(dim=(1, 2, 3))
+        return total
+
+
+def _ssim_window(device: torch.device) -> torch.Tensor:
+    g = torch.tensor([math.exp(-((x - 5) ** 2) / (2 * 1.5 ** 2)) for x in range(11)], dtype=torch.float32)
+    g = g / g.sum()
+    w = (g[:, None] @ g[None, :])[None, None]
+    return w.expand(3, 1, 11, 11).contiguous().to(device)
+
+
+def ssim_batch(x: torch.Tensor, y: torch.Tensor, window: torch.Tensor) -> torch.Tensor:
+    mu1 = F.conv2d(x, window, padding=5, groups=3)
+    mu2 = F.conv2d(y, window, padding=5, groups=3)
+    s11 = F.conv2d(x * x, window, padding=5, groups=3) - mu1 ** 2
+    s22 = F.conv2d(y * y, window, padding=5, groups=3) - mu2 ** 2
+    s12 = F.conv2d(x * y, window, padding=5, groups=3) - mu1 * mu2
+    c1, c2 = 0.01 ** 2, 0.03 ** 2
+    m = ((2 * mu1 * mu2 + c1) * (2 * s12 + c2)) / ((mu1 ** 2 + mu2 ** 2 + c1) * (s11 + s22 + c2))
+    return m.mean(dim=(1, 2, 3))
+
+
+def psnr_batch(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+    mse = ((x - y) ** 2).mean(dim=(1, 2, 3)).clamp(min=1e-10)
+    return 20.0 * torch.log10(1.0 / torch.sqrt(mse))
+
+
+# ----------------------------------------------------------------------------
+# scoring
+# ----------------------------------------------------------------------------
+
+def read_prediction(path: Path) -> tuple[np.ndarray | None, str]:
+    if not path.is_file():
+        return None, f"missing {path}"
+    try:
+        img = decode_png(path.read_bytes())
+    except Exception as exc:  # noqa: BLE001
+        return None, f"unreadable {path}: {exc}"
+    if img is None:
+        return None, f"unreadable or unsupported PNG {path}"
+    h, w = img.shape[:2]
+    if h != w or h % EVAL_RES or (h // EVAL_RES) not in ALLOWED_FACTORS:
+        return None, f"bad size {w}x{h} for {path} (expected {EVAL_RES}px or 2x/4x/8x)"
+    return box_down(img[..., :3], h // EVAL_RES).astype(np.float32), ""
+
+
+def load_predictions(renders: Path) -> tuple[dict | None, str]:
+    if not renders.is_dir():
+        return None, f"no renders directory at {renders}"
+    preds = {}
+    for exp in EXPERIMENTS.values():
+        for cond in exp["conditions"]:
+            for view in VISIBLE_VIEWS:
+                img, err = read_prediction(renders / cond / f"{view}.png")
+                if img is None:
+                    return None, err
+                preds[(cond, view)] = img
+    return preds, ""
+
+
+def fit_scale(preds: dict, gt: dict, keys: list[tuple[str, str]], device: torch.device) -> list[float]:
+    """Per-channel scale that resolves the albedo/illumination ambiguity.
+
+    One 3-vector per attempt, shared by every relit image of the slice: the
+    median ratio of ground truth to prediction in linear space over interior
+    object pixels (the image-space analogue of the paper's albedo scaling).
+    """
+    ratios = [[], [], []]
+    for key in keys:
+        p = srgb_to_linear(torch.from_numpy(preds[key]).to(device))
+        g_rgb, g_a = gt[key]
+        g = srgb_to_linear(torch.from_numpy(g_rgb).to(device))
+        m = torch.from_numpy(g_a[..., 0] >= 0.99).to(device)
+        for c in range(3):
+            pc, gc = p[..., c][m], g[..., c][m]
+            ok = (pc > 1e-3) & (gc > 1e-3)
+            ratios[c].append((gc[ok] / pc[ok]).float())
+    scale = []
+    for c in range(3):
+        r = torch.cat(ratios[c]) if ratios[c] else torch.zeros(0, device=device)
+        if r.numel() < 1000:
+            scale.append(1.0)
+        else:
+            scale.append(float(min(max(r.median().item(), SCALE_CLAMP[0]), SCALE_CLAMP[1])))
+    return scale
+
+
+def score_images(preds: dict, gt: dict, lpips_model: LPIPSVGG, device: torch.device) -> tuple[dict, list[float]]:
+    align_keys = [(c, v) for e in EXPERIMENTS.values() if e["align"] for c in e["conditions"] for v in VISIBLE_VIEWS]
+    scale = fit_scale(preds, gt, align_keys, device)
+    scale_t = torch.tensor(scale, device=device)
+    window = _ssim_window(device)
+    results = {}
+    for exp_name, exp in EXPERIMENTS.items():
+        keys = [(c, v) for c in exp["conditions"] for v in VISIBLE_VIEWS]
+        psnrs, ssims, lpipss = [], [], []
+        for start in range(0, len(keys), 25):
+            batch = keys[start:start + 25]
+            p = torch.stack([torch.from_numpy(preds[k]) for k in batch]).to(device).permute(0, 3, 1, 2)
+            g = torch.stack([torch.from_numpy(gt[k][0]) for k in batch]).to(device).permute(0, 3, 1, 2)
+            a = torch.stack([torch.from_numpy(gt[k][1]) for k in batch]).to(device).permute(0, 3, 1, 2)
+            p = p.clamp(0.0, 1.0)
+            if exp["align"]:
+                p = linear_to_srgb(srgb_to_linear(p) * scale_t[None, :, None, None])
+            p = p * a  # composite on black with the ground-truth silhouette
+            g = g.clamp(0.0, 1.0)
+            with torch.no_grad():
+                psnrs.append(psnr_batch(p, g).double().cpu())
+                ssims.append(ssim_batch(p, g, window).double().cpu())
+                lpipss.append(lpips_model(p, g).double().cpu())
+        results[exp_name] = {
+            "tensoir_psnr": float(torch.cat(psnrs).mean()),
+            "tensoir_ssim": float(torch.cat(ssims).mean()),
+            "tensoir_lpips": float(torch.cat(lpipss).mean()),
         }
-        if inferred_stage2_iters is not None:
-            relighting["training_iterations"] = inferred_stage2_iters
-        scores["relighting_object_level"] = relighting
-
-    if not scores:
-        raise ValueError(f"No usable metrics found under {run_root}")
-    return scores
+        for k, v in results[exp_name].items():
+            if not math.isfinite(v):
+                raise ValueError(f"non-finite {k}")
+    return results, scale
 
 
-def build_run_specs(args: argparse.Namespace) -> list[tuple[Path, str]]:
-    outputs_root = Path(args.outputs_root)
-    if args.pos_run_root:
-        run_root = Path(args.pos_run_root)
-        method_name = args.pos_method_name or infer_method_name(run_root, outputs_root)
-        return [(run_root, method_name)]
-
-    run_roots = discover_run_roots(outputs_root, args.pos_object)
-    if not run_roots:
-        raise SystemExit(f"No evaluable run roots found under {outputs_root}")
-
-    score_method_names = method_names_from_scores(Path(args.source_scores))
-    if len(run_roots) == 1 and len(score_method_names) == 1:
-        return [(run_roots[0], score_method_names[0])]
-
-    used: set[str] = set()
-    specs: list[tuple[Path, str]] = []
-    for run_root in run_roots:
-        inferred = infer_method_name(run_root, outputs_root)
-        specs.append((run_root, unique_method_name(inferred, run_root, used)))
-    return specs
+def attempt_key(name: str, used: set[str]) -> str:
+    key = name if not name.startswith(("_", ".")) else "run" + name
+    base, i = key, 2
+    while key in used:
+        key, i = f"{base}_{i}", i + 1
+    used.add(key)
+    return key
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("pos_run_root", nargs="?")
-    parser.add_argument("pos_method_name", nargs="?")
-    parser.add_argument("pos_object", nargs="?")
-    parser.add_argument("--outputs-root", default="outputs")
-    parser.add_argument("--scores", default="scoring/scores_train.json")
-    parser.add_argument("--manifest", default="scoring/scores_train_runs.json")
-    parser.add_argument("--source-scores", default="scoring/scores.json")
-    parser.add_argument("--stage1-iters", type=int, default=None)
-    parser.add_argument("--stage2-iters", type=int, default=None)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--outputs-root", default=str(WORKSPACE / "outputs"))
+    parser.add_argument("--scores", default=str(WORKSPACE / "scoring" / "scores_train.json"))
+    parser.add_argument("--manifest", default=str(WORKSPACE / "scoring" / "scores_train_runs.json"))
+    parser.add_argument("--scene", default=str(WORKSPACE / "data" / "downloads" / "tensoir" / "armadillo"))
+    parser.add_argument("--weights-dir", default=str(WORKSPACE / "data" / "downloads" / "torch" / "hub" / "checkpoints"))
+    parser.add_argument("--device", default="auto")
     args = parser.parse_args()
 
-    experiments: dict[str, dict[str, dict[str, dict[str, float | int]]]] = {}
-    manifest_methods: list[dict[str, str]] = []
-    for run_root, method_name in build_run_specs(args):
-        run_scores = aggregate_run(run_root, args.stage1_iters, args.stage2_iters)
-        manifest_methods.append({"method_name": method_name, "run_root": str(run_root)})
-        for experiment, metrics in run_scores.items():
-            experiments.setdefault(experiment, {"results": {}})
-            experiments[experiment]["results"][method_name] = metrics
+    scores_path, manifest_path = Path(args.scores), Path(args.manifest)
+    for stale in (scores_path, manifest_path):
+        if stale.exists():
+            stale.unlink()
 
-    scores = {"experiments": experiments}
-    output = Path(args.scores)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(scores, indent=2) + "\n")
+    device = torch.device("cuda" if (args.device == "auto" and torch.cuda.is_available()) else
+                          ("cpu" if args.device == "auto" else args.device))
+    if device.type == "cpu":
+        torch.set_num_threads(max(1, os.cpu_count() or 1))
 
-    manifest = {
-        "slice": "train",
-        "split": "relighting_metric_files_sorted_even_indices",
-        "artifact_level_experiments": [],
-        "methods": manifest_methods,
-    }
-    manifest_output = Path(args.manifest)
-    manifest_output.parent.mkdir(parents=True, exist_ok=True)
-    manifest_output.write_text(json.dumps(manifest, indent=2) + "\n")
+    outputs_root = Path(args.outputs_root)
+    attempts = sorted(p for p in outputs_root.iterdir() if p.is_dir()) if outputs_root.is_dir() else []
 
-    print(json.dumps(scores, indent=2))
+    gt = load_ground_truth(Path(args.scene))
+    lpips_model = LPIPSVGG(Path(args.weights_dir)).to(device)
+
+    experiments = {name: {"results": {}} for name in EXPERIMENTS}
+    manifest = {"slice": "train", "views": "test_000-024,test_100-124", "attempts": []}
+    used: set[str] = set()
+    for attempt in attempts:
+        key = attempt_key(attempt.name, used)
+        entry = {"method_name": key, "run_root": str(attempt), "status": "ok"}
+        try:
+            preds, err = load_predictions(attempt / "renders")
+            if preds is None:
+                raise ValueError(err)
+            results, scale = score_images(preds, gt, lpips_model, device)
+            entry["relight_scale"] = scale
+        except Exception as exc:  # noqa: BLE001 - one bad attempt never stops the test
+            results = {name: dict(WORST) for name in EXPERIMENTS}
+            entry["status"] = "failed"
+            entry["reason"] = str(exc)[:500]
+        for name, metrics in results.items():
+            experiments[name]["results"][key] = metrics
+        manifest["attempts"].append(entry)
+        print(f"[train] {key}: {entry['status']} {json.dumps(results)}", flush=True)
+
+    scores_path.parent.mkdir(parents=True, exist_ok=True)
+    scores_path.write_text(json.dumps({"experiments": experiments}, indent=2) + "\n")
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    print(json.dumps({"experiments": experiments}, indent=2))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

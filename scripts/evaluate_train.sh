@@ -1,33 +1,15 @@
 #!/bin/bash
-# Visible train-slice evaluation entry point.
+# Visible train-slice evaluation (the slice a method may develop against).
 #
-# Mirrors scripts/evaluate.sh:
-#   bash scripts/evaluate_train.sh <run_root> <method_name> <object>
+#   bash scripts/evaluate_train.sh
 #
-# With no run_root argument, this enumerates evaluable run roots under outputs/.
+# Scores every attempt directory under outputs/ from its rendered images
+# (outputs/<attempt>/renders/<condition>/<view_id>.png) and writes
+# scoring/scores_train.json (plus scoring/scores_train_runs.json). Optional
+# flags are passed through to eval/train/evaluate.py.
 
 set -euo pipefail
 
-cd /home/user
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-mkdir -p scoring
-
-ARGS=()
-if [ $# -ge 1 ]; then
-  ARGS+=("$1")
-fi
-if [ $# -ge 2 ]; then
-  ARGS+=("$2")
-fi
-if [ $# -ge 3 ]; then
-  ARGS+=("$3")
-fi
-
-if [ -n "${STAGE1_ITERS:-}" ]; then
-  ARGS+=(--stage1-iters "$STAGE1_ITERS")
-fi
-if [ -n "${STAGE2_ITERS:-}" ]; then
-  ARGS+=(--stage2-iters "$STAGE2_ITERS")
-fi
-
-python eval/train/evaluate.py "${ARGS[@]}"
+python eval/train/evaluate.py "$@"

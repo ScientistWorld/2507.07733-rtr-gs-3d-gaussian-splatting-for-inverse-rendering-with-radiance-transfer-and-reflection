@@ -1,30 +1,15 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
+# Reproduce the gym reference end to end:
+#   RTR-GS training (two stages + visibility baking) and rendering of every
+#   test pose under the capture light and every environment map, then both
+#   evaluators.
 #
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
-#
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is /home/user
-#
-# This is the "gold standard" reproduction — 
-# You do not need to run this, but keep this in good shape
-# so other agents can easily run a full loop of reproduction and get the paper's numbers.
+# Assumes scripts/download.sh has been run and the container is built.
+# Settings (scaled from the paper) are documented in scripts/method.sh.
 
 set -euo pipefail
 
-cd /home/user
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-OBJECT_NAME="${OBJECT_NAME:-armadillo}"
-STAGE1_ITERS="${STAGE1_ITERS:-30000}"
-STAGE2_ITERS="${STAGE2_ITERS:-40000}"
-RUN_RELIGHTING="${RUN_RELIGHTING:-0}"
-
-OBJECT_NAME="$OBJECT_NAME" \
-STAGE1_ITERS="$STAGE1_ITERS" \
-STAGE2_ITERS="$STAGE2_ITERS" \
-RUN_RELIGHTING="$RUN_RELIGHTING" \
-  bash scripts/method.sh
+RUN_NAME="${RUN_NAME:-RTR-GS}" bash scripts/method.sh
+bash scripts/evaluate.sh
