@@ -1,0 +1,120 @@
+Successfully loaded!
+
+Detected CUDA files, patching ldflags
+Emitting ninja build file /home/user/.cache/torch_extensions/py310_cu121/renderutils_plugin/build.ninja...
+Building extension module renderutils_plugin...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Loading extension module renderutils_plugin...
+
+[ITER 300] Saving Gaussians
+
+[ITER 300] Saving Checkpoint
+[ITER 300] Saving transfer_net Checkpoint
+[ITER 300] Saving canonical_rays Checkpoint
+[ITER 300] Saving brdf_lut Checkpoint
+[ITER 300] Saving occlusion_volumes Checkpoint
+[ITER 300] Saving aabb Checkpoint
+
+[ITER 300] Saving Checkpoint
+[ITER 300] Saving cubemap Checkpoint
+
+[ITER 300] Saving Checkpoint
+[ITER 300] Saving refmap Checkpoint
+[ITER 300] Saving iteration Checkpoint
+
+
+Training complete.
+Looking for config file in /home/user/outputs/rt_ref_seed5/tensoir/armadillo/stage2/cfg_args
+Config file found: /home/user/outputs/rt_ref_seed5/tensoir/armadillo/stage2/cfg_args
+Current model path: /home/user/outputs/rt_ref_seed5/tensoir/armadillo/stage2
+Current rendering type:  render_ref_pbr
+Optimizing /home/user/outputs/rt_ref_seed5/tensoir/armadillo/stage2
+/home/user/data/tensoir/armadillo/transforms_train.json
+Found transforms_train.json file, assuming Blender data set!
+Reading Training Transforms
+
+                                                 
+Reading Test Transforms
+
+                                                 
+Loading Training Cameras
+
+                                                                       
+Loading Test Cameras
+
+                                                                        
+Create Gaussians from checkpoint /home/user/outputs/rt_ref_seed5/tensoir/armadillo/stage2/checkpoint/chkpnt300.pth
+26
+Not loading optimizer state_dict!
+Successfully loaded transfer net!
+camera_dirs_shape: torch.Size([40000, 3])
+Not loading optimizer state_dict!
+Successfully loaded!
+Using /home/user/.cache/torch_extensions/py310_cu121 as PyTorch extensions root...
+Detected CUDA files, patching ldflags
+Emitting ninja build file /home/user/.cache/torch_extensions/py310_cu121/renderutils_plugin/build.ninja...
+Building extension module renderutils_plugin...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Loading extension module renderutils_plugin...
+Not loading optimizer state_dict!
+Successfully loaded!
+
+                                                 
+fps:  46.74478662979353
+
+ Evaluating test: PSNR_radiance 30.452277221679687 SSIM_radiance 0.9034494963288308 LPIPS_radiance 0.1737075584381819
+
+ Evaluating test: PSNR_pbr 29.363250885009766 SSIM_pbr 0.8764528208971024 LPIPS_pbr 0.19652509078383446
+Looking for config file in /home/user/outputs/rt_ref_seed5/tensoir/armadillo/stage2/cfg_args
+Config file found: /home/user/outputs/rt_ref_seed5/tensoir/armadillo/stage2/cfg_args
+Create Gaussians from checkpoint /home/user/outputs/rt_ref_seed5/tensoir/armadillo/stage2/checkpoint/chkpnt300.pth
+26
+Successfully loaded transfer net!
+/home/user/data/tensoir/armadillo/transforms_train.json
+Found transforms_train.json file, assuming Blender data set!
+Reading Training Transforms
+
+                                                 
+Reading Test Transforms
+
+                                                 
+Loading Training Cameras
+
+                                                                       
+Loading Test Cameras
+
+                                                                        
+camera_dirs_shape: torch.Size([40000, 3])
+Not loading optimizer state_dict!
+Successfully loaded!
+Using /home/user/.cache/torch_extensions/py310_cu121 as PyTorch extensions root...
+Detected CUDA files, patching ldflags
+Emitting ninja build file /home/user/.cache/torch_extensions/py310_cu121/renderutils_plugin/build.ninja...
+Building extension module renderutils_plugin...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Loading extension module renderutils_plugin...
+
+                                                 
+Albedo scale: tensor([0.1251, 0.0478, 0.0078], device='cuda:0')
+
+                                                 
+
+Evaluating bridge: PSNR_PBR 27.451060400009155 SSIM_PBR 0.8622623190283776 LPIPS_PBR 0.2504295684397221
+
+Evaluating bridge: PSNR_ALBEDO 39.02802196502686 SSIM_ALBEDO 0.8048060163855553 LPIPS_ALBEDO 0.3196367946267128
+
+                                                 
+Albedo scale: tensor([0.1251, 0.0478, 0.0078], device='cuda:0')
+
+                                                 
+
+Evaluating city: PSNR_PBR 23.399933471679688 SSIM_PBR 0.8202202415466309 LPIPS_PBR 0.24739952065050602
+
+Evaluating city: PSNR_ALBEDO 39.02802196502686 SSIM_ALBEDO 0.8048060163855553 LPIPS_ALBEDO 0.3196367946267128
+
+                                                 
+Albedo scale: tensor([0.1251, 0.0478, 0.0078], device='cuda:0')
+
