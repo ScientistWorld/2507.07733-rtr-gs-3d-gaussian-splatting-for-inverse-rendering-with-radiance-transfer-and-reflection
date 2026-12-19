@@ -1,0 +1,5 @@
+First attempt (job 75939ead-11a): training finished (chkpnt300), but the 15 min
+cap killed the relighting evaluation after bridge and city. The hidden test
+still scored the run: sorted [bridge, city] -> test slice = [city] only,
+PSNR 23.40. A run that dies mid-evaluation is silently scored on a different,
+smaller test set. Kept as evidence; excluded from the seed spread.

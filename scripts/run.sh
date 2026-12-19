@@ -22,11 +22,10 @@ run() {  # run <name> [always]
   echo "=== $name end $(date -Is)"
 }
 
-# third job: one more distinct seed for the spread; stop at the first success
-for s in 4 5 6; do
-  run ref_seed$s
-  if [ -f redteam/ref_seed$s/scores_test.json ]; then break; fi
-done
+# fourth job: finish seed 5's relighting evaluation (training already done)
+echo "=== ref_seed5 resume start $(date -Is)"
+bash redteam/ref_seed5/resume_eval.sh
+echo "=== ref_seed5 resume end $(date -Is)"
 
 cp -p tmp/rt_points3d_backup.ply "$PLY"
 python redteam/rank.py
