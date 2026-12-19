@@ -1,0 +1,15 @@
+{
+  "experiments": {
+    "relighting_object_level": {
+      "results": {
+        "check_eval_rerun": {
+          "tensoir_psnr": 29.821881275177002,
+          "tensoir_ssim": 0.8716023437182109,
+          "tensoir_lpips": 0.24248667168120544,
+          "training_iterations": 300
+        }
+      }
+    }
+  }
+}
+evaluate_train rc=0

@@ -1,0 +1,3 @@
+[shortcut_low_res] start 2026-12-18T19:11:05-05:00 knobs: SEED=0 S1=80 S2=300 DIFF=20 OCC=16 PTS=5000 RES=8 STAGE1_EXTRA='' STAGE2_EXTRA='' RELIGHT_EXTRA=''
+[shortcut_low_res] pipeline rc=0 end 2026-12-18T19:15:51-05:00
+host_prefix_scan_repairs: 29

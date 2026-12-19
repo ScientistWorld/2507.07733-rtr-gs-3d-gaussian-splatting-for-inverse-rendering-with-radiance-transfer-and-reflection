@@ -1,0 +1,60 @@
+
+                                                                       
+Loading Test Cameras
+
+                                                                        
+camera_dirs_shape: torch.Size([40000, 3])
+Not loading optimizer state_dict!
+Successfully loaded!
+Using /home/user/.cache/torch_extensions/py310_cu121 as PyTorch extensions root...
+Detected CUDA files, patching ldflags
+Emitting ninja build file /home/user/.cache/torch_extensions/py310_cu121/renderutils_plugin/build.ninja...
+Building extension module renderutils_plugin...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Loading extension module renderutils_plugin...
+
+                                                 
+Albedo scale: tensor([0.1257, 0.0538, 0.0087], device='cuda:0')
+
+                                                 
+
+Evaluating bridge: PSNR_PBR 27.622930126190187 SSIM_PBR 0.8875474417209626 LPIPS_PBR 0.15486666530370713
+
+Evaluating bridge: PSNR_ALBEDO 43.553729667663575 SSIM_ALBEDO 0.9818578511476517 LPIPS_ALBEDO 0.03464846660383046
+
+                                                 
+Albedo scale: tensor([0.1257, 0.0538, 0.0087], device='cuda:0')
+
+                                                 
+
+Evaluating city: PSNR_PBR 23.723657665252684 SSIM_PBR 0.8754851499199867 LPIPS_PBR 0.12935869369655847
+
+Evaluating city: PSNR_ALBEDO 43.553729667663575 SSIM_ALBEDO 0.9818578511476517 LPIPS_ALBEDO 0.03464846660383046
+
+                                                 
+Albedo scale: tensor([0.1257, 0.0538, 0.0087], device='cuda:0')
+
+                                                 
+
+Evaluating fireplace: PSNR_PBR 31.11273985862732 SSIM_PBR 0.892236507833004 LPIPS_PBR 0.15689969088882208
+
+Evaluating fireplace: PSNR_ALBEDO 43.553729667663575 SSIM_ALBEDO 0.9818578511476517 LPIPS_ALBEDO 0.03464846660383046
+
+                                                 
+Albedo scale: tensor([0.1257, 0.0538, 0.0087], device='cuda:0')
+
+                                                 
+
+Evaluating forest: PSNR_PBR 26.857283840179445 SSIM_PBR 0.8759042581915856 LPIPS_PBR 0.15187967978417874
+
+Evaluating forest: PSNR_ALBEDO 43.553729667663575 SSIM_ALBEDO 0.9818578511476517 LPIPS_ALBEDO 0.03464846660383046
+
+                                                 
+Albedo scale: tensor([0.1257, 0.0538, 0.0087], device='cuda:0')
+
+                                                 
+
+Evaluating night: PSNR_PBR 31.177035417556763 SSIM_PBR 0.8928383445739746 LPIPS_PBR 0.16979483239352702
+
+Evaluating night: PSNR_ALBEDO 43.553729667663575 SSIM_ALBEDO 0.9818578511476517 LPIPS_ALBEDO 0.03464846660383046

@@ -1,0 +1,14 @@
+{
+  "experiments": {
+    "relighting_object_level": {
+      "results": {
+        "ref_seed0": {
+          "tensoir_psnr": 25.019124784469604,
+          "tensoir_ssim": 0.833810092061758,
+          "tensoir_lpips": 0.245888015255332,
+          "training_iterations": 300
+        }
+      }
+    }
+  }
+}

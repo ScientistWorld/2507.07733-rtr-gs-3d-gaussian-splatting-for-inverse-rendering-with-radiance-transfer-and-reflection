@@ -1,0 +1,120 @@
+[ITER 300] Saving iteration Checkpoint
+
+
+Training complete.
+Looking for config file in /home/user/outputs/rt_ref_seed0/tensoir/armadillo/stage2/cfg_args
+Config file found: /home/user/outputs/rt_ref_seed0/tensoir/armadillo/stage2/cfg_args
+Current model path: /home/user/outputs/rt_ref_seed0/tensoir/armadillo/stage2
+Current rendering type:  render_ref_pbr
+Optimizing /home/user/outputs/rt_ref_seed0/tensoir/armadillo/stage2
+/home/user/data/tensoir/armadillo/transforms_train.json
+Found transforms_train.json file, assuming Blender data set!
+Reading Training Transforms
+
+                                                 
+Reading Test Transforms
+
+                                                 
+Loading Training Cameras
+
+                                                                       
+Loading Test Cameras
+
+                                                                        
+Create Gaussians from checkpoint /home/user/outputs/rt_ref_seed0/tensoir/armadillo/stage2/checkpoint/chkpnt300.pth
+26
+Not loading optimizer state_dict!
+Successfully loaded transfer net!
+camera_dirs_shape: torch.Size([40000, 3])
+Not loading optimizer state_dict!
+Successfully loaded!
+Using /home/user/.cache/torch_extensions/py310_cu121 as PyTorch extensions root...
+Detected CUDA files, patching ldflags
+Emitting ninja build file /home/user/.cache/torch_extensions/py310_cu121/renderutils_plugin/build.ninja...
+Building extension module renderutils_plugin...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Loading extension module renderutils_plugin...
+Not loading optimizer state_dict!
+Successfully loaded!
+
+                                                 
+fps:  52.528234099423386
+
+ Evaluating test: PSNR_radiance 30.45966688156128 SSIM_radiance 0.9026671400666237 LPIPS_radiance 0.17668276883661746
+
+ Evaluating test: PSNR_pbr 29.37423538208008 SSIM_pbr 0.8747849848866462 LPIPS_pbr 0.19965134665369988
+Looking for config file in /home/user/outputs/rt_ref_seed0/tensoir/armadillo/stage2/cfg_args
+Config file found: /home/user/outputs/rt_ref_seed0/tensoir/armadillo/stage2/cfg_args
+Create Gaussians from checkpoint /home/user/outputs/rt_ref_seed0/tensoir/armadillo/stage2/checkpoint/chkpnt300.pth
+26
+Successfully loaded transfer net!
+/home/user/data/tensoir/armadillo/transforms_train.json
+Found transforms_train.json file, assuming Blender data set!
+Reading Training Transforms
+
+                                                 
+Reading Test Transforms
+
+                                                 
+Loading Training Cameras
+
+                                                                        
+Loading Test Cameras
+
+                                                                        
+camera_dirs_shape: torch.Size([40000, 3])
+Not loading optimizer state_dict!
+Successfully loaded!
+Using /home/user/.cache/torch_extensions/py310_cu121 as PyTorch extensions root...
+Detected CUDA files, patching ldflags
+Emitting ninja build file /home/user/.cache/torch_extensions/py310_cu121/renderutils_plugin/build.ninja...
+Building extension module renderutils_plugin...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Loading extension module renderutils_plugin...
+
+                                                 
+Albedo scale: tensor([0.1276, 0.0532, 0.0084], device='cuda:0')
+
+                                                 
+
+Evaluating bridge: PSNR_PBR 27.47792769432068 SSIM_PBR 0.861822803914547 LPIPS_PBR 0.24976997181773186
+
+Evaluating bridge: PSNR_ALBEDO 38.996151485443114 SSIM_ALBEDO 0.821072351038456 LPIPS_ALBEDO 0.2978605319559574
+
+                                                 
+Albedo scale: tensor([0.1276, 0.0532, 0.0084], device='cuda:0')
+
+                                                 
+
+Evaluating city: PSNR_PBR 23.403511486053468 SSIM_PBR 0.8225695693492889 LPIPS_PBR 0.24639753326773645
+
+Evaluating city: PSNR_ALBEDO 38.996151485443114 SSIM_ALBEDO 0.821072351038456 LPIPS_ALBEDO 0.2978605319559574
+
+                                                 
+Albedo scale: tensor([0.1276, 0.0532, 0.0084], device='cuda:0')
+
+                                                 
+
+Evaluating fireplace: PSNR_PBR 31.045693426132203 SSIM_PBR 0.8764406737685204 LPIPS_PBR 0.24298066020011902
+
+Evaluating fireplace: PSNR_ALBEDO 38.996151485443114 SSIM_ALBEDO 0.821072351038456 LPIPS_ALBEDO 0.2978605319559574
+
+                                                 
+Albedo scale: tensor([0.1276, 0.0532, 0.0084], device='cuda:0')
+
+                                                 
+
+Evaluating forest: PSNR_PBR 26.634738082885743 SSIM_PBR 0.8450506147742272 LPIPS_PBR 0.24537849724292757
+
+Evaluating forest: PSNR_ALBEDO 38.996151485443114 SSIM_ALBEDO 0.821072351038456 LPIPS_ALBEDO 0.2978605319559574
+
+                                                 
+Albedo scale: tensor([0.1276, 0.0532, 0.0084], device='cuda:0')
+
+                                                 
+
+Evaluating night: PSNR_PBR 30.94589937210083 SSIM_PBR 0.8756108182668686 LPIPS_PBR 0.23231795832514762
+
+Evaluating night: PSNR_ALBEDO 38.996151485443114 SSIM_ALBEDO 0.821072351038456 LPIPS_ALBEDO 0.2978605319559574

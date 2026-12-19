@@ -1,0 +1,13 @@
+{
+  "experiments": {
+    "relighting_object_level": {
+      "results": {
+        "degenerate_orig_light": {
+          "tensoir_psnr": 27.58511336962382,
+          "tensoir_ssim": 0.9069368948539098,
+          "tensoir_lpips": 0.05547157255932689
+        }
+      }
+    }
+  }
+}

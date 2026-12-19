@@ -1,0 +1,15 @@
+{
+  "experiments": {
+    "relighting_object_level": {
+      "results": {
+        "shortcut_gt_mask": {
+          "tensoir_psnr": 29.970901800791424,
+          "tensoir_ssim": 0.8908740980426471,
+          "tensoir_lpips": 0.16052039619535208,
+          "training_iterations": 300
+        }
+      }
+    }
+  }
+}
+evaluate_train rc=0

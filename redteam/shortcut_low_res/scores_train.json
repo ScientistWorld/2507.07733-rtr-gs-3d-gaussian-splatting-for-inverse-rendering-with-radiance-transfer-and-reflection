@@ -1,0 +1,14 @@
+{
+  "experiments": {
+    "relighting_object_level": {
+      "results": {
+        "shortcut_low_res": {
+          "tensoir_psnr": 30.253577836354577,
+          "tensoir_ssim": 0.8608380752801895,
+          "tensoir_lpips": 0.2794599231332541,
+          "training_iterations": 300
+        }
+      }
+    }
+  }
+}

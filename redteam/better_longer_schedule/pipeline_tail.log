@@ -1,0 +1,62 @@
+Dataset already prepared at data/tensoir/armadillo
+[redteam] running train.py with seed 0
+Current model path: /home/user/outputs/rt_better_longer_schedule/tensoir/armadillo/stage1
+Current rendering type:  render_ref
+Optimizing /home/user/outputs/rt_better_longer_schedule/tensoir/armadillo/stage1
+Output folder: /home/user/outputs/rt_better_longer_schedule/tensoir/armadillo/stage1
+/home/user/data/tensoir/armadillo/transforms_train.json
+Found transforms_train.json file, assuming Blender data set!
+Reading Training Transforms
+
+                                                
+Reading Test Transforms
+
+                                                 
+Generating random point cloud (5000)...
+Loading Training Cameras
+
+                                                                       
+Loading Test Cameras
+
+                                                                        
+Number of points at initialisation :  5000
+camera_dirs_shape: torch.Size([40000, 3])
+
+Detected CUDA files, patching ldflags
+Emitting ninja build file /home/user/.cache/torch_extensions/py310_cu121/renderutils_plugin/build.ninja...
+Building extension module renderutils_plugin...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Loading extension module renderutils_plugin...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,14 @@
+{
+  "experiments": {
+    "relighting_object_level": {
+      "results": {
+        "weaker_less_training": {
+          "tensoir_psnr": 21.670400185585024,
+          "tensoir_ssim": 0.14347616693936288,
+          "tensoir_lpips": 0.369707182943821,
+          "training_iterations": 120
+        }
+      }
+    }
+  }
+}

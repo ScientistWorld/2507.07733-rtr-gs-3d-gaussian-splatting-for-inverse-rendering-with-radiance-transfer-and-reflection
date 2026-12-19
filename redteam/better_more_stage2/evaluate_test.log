@@ -1,0 +1,14 @@
+{
+  "experiments": {
+    "relighting_object_level": {
+      "results": {
+        "better_more_stage2": {
+          "tensoir_psnr": 25.554362683296205,
+          "tensoir_ssim": 0.8494737195968628,
+          "tensoir_lpips": 0.2181793984398246,
+          "training_iterations": 500
+        }
+      }
+    }
+  }
+}
