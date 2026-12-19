@@ -21,17 +21,65 @@ The paper addresses inverse rendering from multi-view images, where the goal is 
 
 ## Research Question
 
-Given posed multi-view images of an object or scene under fixed unknown illumination, can a system recover a representation that supports accurate novel view synthesis, physically credible relighting under new environment maps, high-quality surface normals, and useful material-light decomposition, including for highly reflective surfaces?
+Given posed multi-view images of an object under fixed, unknown illumination,
+can a system recover a representation that both renders accurate novel views
+and stays physically credible when the illumination changes, i.e. relights the
+object under new environment maps with correct shading, shadows and colour?
 
-The central gap is that reflective objects produce high-frequency, view-dependent appearance that can be hard to separate from geometry and lighting. A solution must avoid explaining reflections with incorrect geometry or scene artifacts, because those errors degrade both novel views and downstream relighting.
+The difficulty is that appearance seen under one light mixes geometry, material
+and illumination. A system can reproduce the training views well while having
+explained shading, shadows or reflections with the wrong factors. Such errors are
+invisible in novel views under the capture light but show up as soon as the
+light changes.
 
 ## Why It Matters
 
-Reliable inverse rendering enables object relighting, material editing, lighting estimation, and scene reuse in graphics, AR/VR, and content creation from ordinary multi-view captures. Reflective objects are common and are a major failure case for many reconstruction and relighting systems.
+Reliable inverse rendering enables object relighting, material editing, lighting
+estimation and scene reuse in graphics, AR/VR and content creation from ordinary
+multi-view captures. Reflective and strongly shaded objects are common failure
+cases for reconstruction and relighting systems.
+
+## The Task in This Gym
+
+- **Scene:** the TensoIR synthetic *armadillo* object.
+- **Training data:**
+  - 100 posed RGBA training views, rendered under one environment light that is
+    not given. Masks come from the alpha channel.
+  - 10 validation views.
+- **Environment maps:** HDR maps for every relighting condition are provided in
+  `data/downloads/envmaps/`. They are inputs, not answers. The capture light
+  itself is not provided.
+- **Test poses:** `transforms_render.json` lists all 200 test camera poses. A
+  submission renders every pose under:
+  - the capture light (`capture`, i.e. novel-view synthesis);
+  - each environment map;
+  - the two rotated versions of the capture light (`sunset_120`, `sunset_240`).
+- **Visible slice:** the ground truth of 50 test poses (`test_000-024`,
+  `test_100-124`) under `capture`, `courtyard`, `snow` and `sunset_120` is
+  shipped in `data/` for self-checking with `scripts/evaluate_train.sh`.
+- **Held-out slice:** the other 150 poses, under `capture`, `bridge`, `city`,
+  `fireplace`, `forest`, `night` and `sunset_240`. Its ground truth is not in the
+  workspace and is scored by the hidden test.
+
+## Output Contract
+
+`outputs/<attempt>/renders/<condition>/<view_id>.png`, for every condition
+above and every `view_id` `test_000` … `test_199`:
+
+- an 8- or 16-bit RGB or RGBA PNG, sRGB-encoded;
+- the object on a black background;
+- square, at 200 px or 2×, 4× or 8× that size.
+
+The evaluators read nothing else.
 
 ## Success Criteria
 
-A successful solution should render held-out views accurately, relight the scene under novel environment maps with realistic shadows and reflections, estimate normals with low angular error, recover plausible appearance factors, and preserve practical training and inference efficiency.
+A successful solution:
+- renders held-out views accurately under the capture light;
+- produces relit images under held-out environment maps that match ground
+  truth up to one global per-channel scale;
+- relights correctly when the capture light itself is rotated, so shadows
+  and shading directions move.
 
 ---
 
@@ -70,33 +118,92 @@ Secondary claims:
 
 # Evaluation
 
-How success is measured. This file describes only metrics, targets, and evaluation procedure, not how any particular method achieves the results.
+How success is measured. This file describes the metrics, slices and scoring
+procedure, not how any particular method achieves its results.
+
+## What Is Scored
+
+Each attempt is a directory `outputs/<attempt>/` whose `renders/` follow the
+output contract in `problem.md`. The evaluators score each attempt only from
+those PNG images:
+- metric files, logs, checkpoints and flags written by a method are ignored;
+- every attempt directory on disk is scored;
+- stale score files are deleted before scoring.
+
+| Experiment | Conditions (visible / held-out slice) | Measures |
+|---|---|---|
+| `nvs_object_level` | `capture` / `capture` | novel views under the capture light |
+| `relighting_object_level` | `courtyard`, `snow` / `bridge`, `city`, `fireplace`, `forest`, `night` | relighting under new environment maps (the held-out maps are the paper's five TensoIR maps) |
+| `relighting_rotated_light` | `sunset_120` / `sunset_240` | relighting under the capture light rotated about the vertical axis: the same light energy and spectrum, but shadows and shading move |
+
+- **Slices:**
+  - Visible: test views `test_000-024` and `test_100-124`, scored by
+    `scripts/evaluate_train.sh` into `scoring/scores_train.json`.
+  - Held-out: `test_025-099` and `test_125-199`, scored by
+    `scripts/evaluate_test.sh` into `scoring/scores_test.json`.
+- **Comparable difficulty:** both slices cover the two elevation rings of the
+  test cameras.
 
 ## Metrics
 
-- **PSNR**: image reconstruction fidelity in dB; higher is better.
-- **SSIM**: structural similarity between predicted and ground-truth images; higher is better.
-- **LPIPS**: learned perceptual distance; lower is better.
-- **Normal MAE**: mean angular error between predicted and ground-truth normals; lower is better.
-- **Training time**: wall-clock time reported only as context because it depends on hardware; it is not a scored optimization metric in this gym.
-- **FPS**: rendered frames per second reported only as context because it depends on hardware; it is not a scored optimization metric in this gym.
-- **Training iterations**: number of optimization iterations used to obtain a result; lower is a resource constraint when quality is comparable.
+Computed at 200 × 200 px. Larger predictions (2×, 4×, 8×) are box-downsampled.
 
-## Baselines and Targets
+- **Ground truth:** the 800 px ground truth is box-downsampled 4× and
+  composited on black with its alpha.
+- **Masking:** predictions are multiplied by the ground-truth alpha. This is the
+  same for every attempt and follows the paper's evaluation code.
+- **Ceiling:** a perfect capture-light prediction scores about 44.3 dB PSNR,
+  because edge pixels are weighted by alpha twice.
 
-Reference baselines in the paper include NeRO, TensoIR, GS-IR, R3DG, 3DGS-DR, and GaussianShader/GShader where applicable. The paper's primary targets are the reported proposed-method averages:
+The metrics are:
+- **PSNR** (dB, higher is better): per image, then averaged.
+- **SSIM** (higher is better): 11 × 11 Gaussian window, σ = 1.5.
+- **LPIPS** (lower is better): VGG, v0.1 linear weights, inputs in [0, 1].
 
-- **Object-level NVS**: 39.17/0.985/0.021 on TensoIR, 33.99/0.971/0.061 on Shiny Blender, and 39.81/0.990/0.016 on Stanford ORB for PSNR/SSIM/LPIPS, with 0.5h training time and 133 FPS.
-- **Additional NVS reference from the paper**: 41.39/0.988/0.017 on TensoIR, 35.24/0.975/0.055 on Shiny Blender, and 40.49/0.991/0.014 on Stanford ORB, with 0.5h training time and 96 FPS reported as context.
-- **Relighting**: 30.10/0.944/0.053 on TensoIR, 26.16/0.928/0.084 on Shiny Blender, and 28.93/0.967/0.029 on Stanford ORB for PSNR/SSIM/LPIPS.
-- **Normal estimation**: 5.347 MAE on TensoIR and 3.091 MAE on Shiny Blender.
-- **Ablation target on Shiny Blender**: full model reports 33.99 NVS PSNR and 26.16 relighting PSNR; removing individual claimed components or changing the decomposition protocol should reduce those scores.
+## Albedo and Illumination Scale
 
-## Evaluation Protocol
+Material colour and light intensity can only be recovered up to a scale. The
+relighting experiments therefore apply one per-channel scale per attempt and
+slice, shared by every relit image of both relighting experiments:
+- It is the median ratio of ground truth to prediction in linear colour, taken
+  over interior object pixels.
+- It is clamped to [0.1, 10].
+- It is the image-space analogue of the paper's channel-wise albedo scaling.
 
-Evaluate NVS and relighting on the same datasets and held-out views used by the paper: TensoIR, Shiny Blender, Stanford ORB, plus Ref-Real and Mip-NeRF 360 for additional NVS. For synthetic TensoIR and Shiny Blender relighting, average results over all test viewpoints under five environment maps; the Shiny Blender ball object has no relighting ground truth and should not be included in quantitative relighting. For Stanford ORB relighting, use the provided 20 image-environment map pairs and do not apply albedo scaling.
+Novel-view images are not scaled.
 
-For relighting on TensoIR and Shiny Blender, apply the paper's stated channel-wise albedo scaling to align with ground truth before computing metrics. For NVS and normal estimation, compare directly to the held-out RGB images and normal maps. Report quality metrics together with iteration count; wall-clock time and FPS may be included as contextual diagnostics but must not be used as scored metrics.
+## Failure Rule
+
+If any required image is missing, unreadable, or the wrong size, the attempt
+fails. This includes images missing for a single condition or view. A failed
+attempt gets the worst value of every metric in every experiment: PSNR 0,
+SSIM 0, LPIPS 1.
+
+## Ranking
+
+Rank against the reference attempt is:
+
+`sum over experiments and metrics of weight × |coefficient| × (improvement in the metric's better direction) / spread across attempts`
+
+| Experiment | Weight | PSNR | SSIM | LPIPS |
+|---|---|---|---|---|
+| `nvs_object_level` | 0.3 | 1.0 | 0.3 | 0.3 |
+| `relighting_object_level` | 0.4 | 1.0 | 0.3 | 0.3 |
+| `relighting_rotated_light` | 0.2998 | 1.0 | 0.3 | 0.3 |
+
+The columns are the metric coefficients (magnitudes). Weights and coefficients
+are in `scoring/reference.json`; two inactive paper experiments carry weight
+0.0001 each. No metric depends on wall-clock time, and the iteration count is
+not scored.
+
+## Reference and Paper Numbers
+
+- **Gym reference:** the reproduced method's held-out scores are stored under
+  `RTR-GS` in `scoring/reference.json`.
+- **Paper numbers:** kept under `_paper_*` keys as context. The paper averages
+  four TensoIR objects at 800 px and fits the scale from predicted albedo.
+  - NVS: 39.17 / 0.985 / 0.021.
+  - Relighting: 30.10 / 0.944 / 0.053.
 
 ---
 
@@ -601,6 +708,44 @@ For relighting on TensoIR and Shiny Blender, apply the paper's stated channel-wi
 - **Milestone**: `core_claim` | **Status**: done
 - **Working time**: 18m | **GPU**: 3.7h
 - **Jobs**: 27 total (7 completed, 16 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-20 04:08] - core_claim
+- Verified that the vendored implementation is the official RTR-GS algorithm, not a surrogate.
+- Scored the completed reduced TensoIR armadillo run from method artifacts with `python validate.py --compare`.
+- Current reproduced NVS metrics for `RTR-GS` are PSNR 29.284, SSIM 0.8743, and LPIPS 0.2019 with resource metrics recorded in `scoring/scores.json`.
+
+### [2026-06-20 04:08] - core_claim
+- Prepared a follow-up relighting evaluation job against the same checkpoint to add Table-2-style relighting coverage.
+
+### [2026-06-20 04:14] - method_runs
+- Continuation reset starts this agent at `method_runs`.
+- Audit confirmed the method is real RTR-GS and the NVS score is artifact-derived, but relighting has not yet been measured.
+- Prepared a self-contained reduced run that retrains RTR-GS, evaluates NVS, runs TensoIR relighting, and aggregates both experiments.
+
+### [2026-06-20 04:27] - core_claim
+- Job `4d5327e9-909` completed the self-contained reduced RTR-GS run, including two-stage training, occlusion baking, NVS evaluation, and TensoIR relighting over five environments.
+- Fixed score aggregation to omit the non-reference bookkeeping field `relighting_envmaps`.
+- `python validate.py --compare` now passes with artifact-derived NVS and relighting scores in `scoring/scores.json`.
+
+### [2026-06-20 05:10] - core_claim
+- Final verification confirmed the milestone is justified for a reduced-scale, single-object gym.
+- Rebalanced active scoring so reproduced NVS and relighting both affect future gym comparisons, while wall-clock time and FPS remain unscored context fields.
+- Verified download URLs, method/eval separation, train/test relighting slices, and `python validate.py --compare`.
+
+### [2026-06-20 04:59] - core_claim
+- Re-audited the workspace with paper-method and job-log subagents.
+- Confirmed latest validation passes and `scoring/scores.json` contains artifact-derived NVS and relighting results from the actual two-stage RTR-GS pipeline.
+- Chose not to submit another GPU scale-up because previous longer/second-scale attempts stalled, while the packaged reduced-scale gym already supports the core claim.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 46m | **GPU**: 2.6h
+- **Jobs**: 29 total (8 completed, 16 failed)
 
 <details>
 <summary>Progress Log</summary>
