@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/user/eval/train/evaluate.py", line 196, in <module>
+    main()
+  File "/home/user/eval/train/evaluate.py", line 171, in main
+    run_scores = aggregate_run(run_root, args.stage1_iters, args.stage2_iters)
+  File "/home/user/eval/train/evaluate.py", line 128, in aggregate_run
+    raise ValueError(f"No usable metrics found under {run_root}")
+ValueError: No usable metrics found under outputs/rt_ref_seed3/tensoir/armadillo
+evaluate_train rc=1

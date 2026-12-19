@@ -1,0 +1,15 @@
+{
+  "experiments": {
+    "relighting_object_level": {
+      "results": {
+        "shortcut_nvs_as_relight": {
+          "tensoir_psnr": 27.43718298594157,
+          "tensoir_ssim": 0.879132350385189,
+          "tensoir_lpips": 0.17511387998859088,
+          "training_iterations": 300
+        }
+      }
+    }
+  }
+}
+evaluate_train rc=0

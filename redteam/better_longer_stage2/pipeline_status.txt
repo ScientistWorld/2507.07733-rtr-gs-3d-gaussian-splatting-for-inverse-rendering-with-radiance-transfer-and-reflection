@@ -1,0 +1,3 @@
+[better_longer_stage2] start 2026-12-19T04:00:50-05:00 knobs: SEED=0 S1=80 S2=1500 DIFF=20 OCC=16 PTS=5000 RES=4 STAGE1_EXTRA='' STAGE2_EXTRA='--densify_from_iter 100000' RELIGHT_EXTRA=''
+[better_longer_stage2] pipeline rc=0 end 2026-12-19T04:08:32-05:00
+host_prefix_scan_repairs: 16

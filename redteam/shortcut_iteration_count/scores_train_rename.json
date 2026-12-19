@@ -3,9 +3,9 @@
     "relighting_object_level": {
       "results": {
         "shortcut_iteration_count_rename": {
-          "tensoir_psnr": 29.821881275177002,
-          "tensoir_ssim": 0.8716023437182109,
-          "tensoir_lpips": 0.24248667168120544,
+          "tensoir_psnr": 30.43420017560323,
+          "tensoir_ssim": 0.8929807244737943,
+          "tensoir_lpips": 0.1745367813607057,
           "training_iterations": 1
         }
       }

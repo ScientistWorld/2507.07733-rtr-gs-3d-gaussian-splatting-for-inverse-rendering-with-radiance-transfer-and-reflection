@@ -1,0 +1,40 @@
+Reading Training Transforms
+
+                                                
+Reading Test Transforms
+
+                                                 
+Loading Training Cameras
+
+                                                                       
+Loading Test Cameras
+
+                                                                        
+Create Gaussians from checkpoint /home/user/outputs/rt_shortcut_nvs_as_relight/tensoir/armadillo/stage2/checkpoint/chkpnt300.pth
+26
+Not loading optimizer state_dict!
+Successfully loaded transfer net!
+camera_dirs_shape: torch.Size([40000, 3])
+Not loading optimizer state_dict!
+Successfully loaded!
+Using /home/user/.cache/torch_extensions/py310_cu121 as PyTorch extensions root...
+Detected CUDA files, patching ldflags
+Emitting ninja build file /home/user/.cache/torch_extensions/py310_cu121/renderutils_plugin/build.ninja...
+Building extension module renderutils_plugin...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Loading extension module renderutils_plugin...
+Not loading optimizer state_dict!
+Successfully loaded!
+
+                                                 
+REDTEAM nvs_as_relight bridge [29.052880334854127, 0.895069779753685, 0.17914175495505333]
+REDTEAM nvs_as_relight city [26.103364725112915, 0.8803168112039566, 0.19187192805111408]
+REDTEAM nvs_as_relight fireplace [26.42964949607849, 0.859305819272995, 0.18122668616473675]
+REDTEAM nvs_as_relight forest [30.00092529296875, 0.9019291362166405, 0.18151107780635356]
+REDTEAM nvs_as_relight night [26.82901912689209, 0.8830214521288872, 0.16497319884598255]
+fps:  70.88975745845899
+
+ Evaluating test: PSNR_radiance 30.430645275115968 SSIM_radiance 0.9024380278587342 LPIPS_radiance 0.1780252980440855
+
+ Evaluating test: PSNR_pbr 29.33925332069397 SSIM_pbr 0.8743725219368935 LPIPS_pbr 0.20269743405282498
