@@ -1,0 +1,16 @@
+{
+  "slice": "test",
+  "views": "test_025-099,test_125-199",
+  "attempts": [
+    {
+      "method_name": "RTR-GS",
+      "run_root": "/home/user/outputs/RTR-GS",
+      "status": "ok",
+      "relight_scale": [
+        0.3793412744998932,
+        0.3923163414001465,
+        0.31849926710128784
+      ]
+    }
+  ]
+}
