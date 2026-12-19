@@ -3,6 +3,6 @@
 # only after your turn ends.
 action: submit
 gpus: 1
-test: false
+test: true
 milestone: core_claim
-notes: "Red-team job 3: one more distinct reference seed (tries seeds 4,5,6; stops at first success) to complete the 3-seed spread."
+notes: "Red-team job 4: rerun only the relighting evaluation on the trained seed-5 reference checkpoint (third seed for the spread), then the hidden test."

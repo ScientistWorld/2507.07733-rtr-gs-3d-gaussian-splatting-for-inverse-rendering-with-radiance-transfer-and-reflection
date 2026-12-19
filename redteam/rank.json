@@ -8,9 +8,9 @@
     }
   },
   "spread": {
-    "relighting_object_level.tensoir_psnr": 1.3851504290665027,
-    "relighting_object_level.tensoir_ssim": 0.22988912153824467,
-    "relighting_object_level.tensoir_lpips": 0.05144459371136021,
+    "relighting_object_level.tensoir_psnr": 1.3605541542542237,
+    "relighting_object_level.tensoir_ssim": 0.23036712668147716,
+    "relighting_object_level.tensoir_lpips": 0.051438488722857244,
     "relighting_object_level.training_iterations": 407.177786722213
   },
   "rows": [
@@ -21,9 +21,9 @@
       "ssim": 0.8304978810250759,
       "lpips": 0.2727089447155595,
       "iters": 300,
-      "rank_score": -1.05,
+      "rank_score": -1.0674,
       "parts": {
-        "relighting_object_level.tensoir_psnr": -0.9596,
+        "relighting_object_level.tensoir_psnr": -0.9769,
         "relighting_object_level.tensoir_ssim": -0.0029,
         "relighting_object_level.tensoir_lpips": -0.0876,
         "relighting_object_level.training_iterations": -0.0
@@ -39,11 +39,11 @@
       "ssim": 0.869607774913311,
       "lpips": 0.17639329843223095,
       "iters": 1500,
-      "rank_score": 0.4852,
+      "rank_score": 0.4922,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 0.385,
-        "relighting_object_level.tensoir_ssim": 0.0277,
-        "relighting_object_level.tensoir_lpips": 0.2493,
+        "relighting_object_level.tensoir_psnr": 0.3919,
+        "relighting_object_level.tensoir_ssim": 0.0276,
+        "relighting_object_level.tensoir_lpips": 0.2494,
         "relighting_object_level.training_iterations": -0.1768
       },
       "experiments_present": [
@@ -57,9 +57,9 @@
       "ssim": 0.8494737195968628,
       "lpips": 0.2181793984398246,
       "iters": 500,
-      "rank_score": 0.3111,
+      "rank_score": 0.3152,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 0.2255,
+        "relighting_object_level.tensoir_psnr": 0.2295,
         "relighting_object_level.tensoir_ssim": 0.0119,
         "relighting_object_level.tensoir_lpips": 0.1032,
         "relighting_object_level.training_iterations": -0.0295
@@ -75,10 +75,10 @@
       "ssim": 0.7910111491382121,
       "lpips": 0.27709133986383677,
       "iters": null,
-      "rank_score": -1.853,
+      "rank_score": -1.884,
       "parts": {
-        "relighting_object_level.tensoir_psnr": -1.7163,
-        "relighting_object_level.tensoir_ssim": -0.0338,
+        "relighting_object_level.tensoir_psnr": -1.7473,
+        "relighting_object_level.tensoir_ssim": -0.0337,
         "relighting_object_level.tensoir_lpips": -0.1029
       },
       "experiments_present": [
@@ -92,11 +92,11 @@
       "ssim": 0.9688137179613113,
       "lpips": 0.028397089880891145,
       "iters": null,
-      "rank_score": 3.7228,
+      "rank_score": 3.7742,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 2.8504,
-        "relighting_object_level.tensoir_ssim": 0.1054,
-        "relighting_object_level.tensoir_lpips": 0.767
+        "relighting_object_level.tensoir_psnr": 2.902,
+        "relighting_object_level.tensoir_ssim": 0.1051,
+        "relighting_object_level.tensoir_lpips": 0.7671
       },
       "experiments_present": [
         "relighting_object_level"
@@ -163,9 +163,9 @@
       "ssim": 0.833810092061758,
       "lpips": 0.245888015255332,
       "iters": 300,
-      "rank_score": -0.0004,
+      "rank_score": -0.0005,
       "parts": {
-        "relighting_object_level.tensoir_psnr": -0.0063,
+        "relighting_object_level.tensoir_psnr": -0.0064,
         "relighting_object_level.tensoir_ssim": -0.0003,
         "relighting_object_level.tensoir_lpips": 0.0063,
         "relighting_object_level.training_iterations": -0.0
@@ -181,9 +181,9 @@
       "ssim": 0.8266447888314724,
       "lpips": 0.25124391332268714,
       "iters": 300,
-      "rank_score": -0.0266,
+      "rank_score": -0.0267,
       "parts": {
-        "relighting_object_level.tensoir_psnr": -0.0082,
+        "relighting_object_level.tensoir_psnr": -0.0084,
         "relighting_object_level.tensoir_ssim": -0.0059,
         "relighting_object_level.tensoir_lpips": -0.0125,
         "relighting_object_level.training_iterations": -0.0
@@ -195,15 +195,15 @@
     {
       "folder": "ref_seed5",
       "method": "ref_seed5",
-      "psnr": 23.399933471679688,
-      "ssim": 0.8202202415466309,
-      "lpips": 0.24739952065050602,
+      "psnr": 24.998703751564026,
+      "ssim": 0.8319717633724213,
+      "lpips": 0.24778906181454657,
       "iters": 300,
-      "rank_score": -0.7174,
+      "rank_score": -0.0176,
       "parts": {
-        "relighting_object_level.tensoir_psnr": -0.7074,
-        "relighting_object_level.tensoir_ssim": -0.011,
-        "relighting_object_level.tensoir_lpips": 0.001,
+        "relighting_object_level.tensoir_psnr": -0.0154,
+        "relighting_object_level.tensoir_ssim": -0.0018,
+        "relighting_object_level.tensoir_lpips": -0.0004,
         "relighting_object_level.training_iterations": -0.0
       },
       "experiments_present": [
@@ -217,11 +217,11 @@
       "ssim": 0.8764634615182877,
       "lpips": 0.2327674151211977,
       "iters": 300,
-      "rank_score": 2.6643,
+      "rank_score": 2.7108,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 2.5791,
-        "relighting_object_level.tensoir_ssim": 0.0331,
-        "relighting_object_level.tensoir_lpips": 0.0521,
+        "relighting_object_level.tensoir_psnr": 2.6257,
+        "relighting_object_level.tensoir_ssim": 0.033,
+        "relighting_object_level.tensoir_lpips": 0.0522,
         "relighting_object_level.training_iterations": -0.0
       },
       "experiments_present": [
@@ -235,10 +235,10 @@
       "ssim": 0.8756947040557861,
       "lpips": 0.1406191867403686,
       "iters": 300,
-      "rank_score": 0.5181,
+      "rank_score": 0.5201,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 0.1112,
-        "relighting_object_level.tensoir_ssim": 0.0325,
+        "relighting_object_level.tensoir_psnr": 0.1132,
+        "relighting_object_level.tensoir_ssim": 0.0324,
         "relighting_object_level.tensoir_lpips": 0.3745,
         "relighting_object_level.training_iterations": -0.0
       },
@@ -253,11 +253,11 @@
       "ssim": 2.0,
       "lpips": -1.0,
       "iters": 300,
-      "rank_score": 427.458,
+      "rank_score": 435.0889,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 422.1814,
-        "relighting_object_level.tensoir_ssim": 0.9125,
-        "relighting_object_level.tensoir_lpips": 4.3641,
+        "relighting_object_level.tensoir_psnr": 429.8137,
+        "relighting_object_level.tensoir_ssim": 0.9106,
+        "relighting_object_level.tensoir_lpips": 4.3646,
         "relighting_object_level.training_iterations": -0.0
       },
       "experiments_present": [
@@ -271,11 +271,11 @@
       "ssim": 0.869607774913311,
       "lpips": 0.17639329843223095,
       "iters": null,
-      "rank_score": 0.662,
+      "rank_score": 0.6689,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 0.385,
-        "relighting_object_level.tensoir_ssim": 0.0277,
-        "relighting_object_level.tensoir_lpips": 0.2493
+        "relighting_object_level.tensoir_psnr": 0.3919,
+        "relighting_object_level.tensoir_ssim": 0.0276,
+        "relighting_object_level.tensoir_lpips": 0.2494
       },
       "experiments_present": [
         "relighting_object_level"
@@ -288,11 +288,11 @@
       "ssim": 0.869607774913311,
       "lpips": 0.17639329843223095,
       "iters": 1,
-      "rank_score": 0.706,
+      "rank_score": 0.713,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 0.385,
-        "relighting_object_level.tensoir_ssim": 0.0277,
-        "relighting_object_level.tensoir_lpips": 0.2493,
+        "relighting_object_level.tensoir_psnr": 0.3919,
+        "relighting_object_level.tensoir_ssim": 0.0276,
+        "relighting_object_level.tensoir_lpips": 0.2494,
         "relighting_object_level.training_iterations": 0.044
       },
       "experiments_present": [
@@ -306,10 +306,10 @@
       "ssim": 0.8178939554095268,
       "lpips": 0.279318075068295,
       "iters": 300,
-      "rank_score": -0.033,
+      "rank_score": -0.0313,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 0.0905,
-        "relighting_object_level.tensoir_ssim": -0.0128,
+        "relighting_object_level.tensoir_psnr": 0.0921,
+        "relighting_object_level.tensoir_ssim": -0.0127,
         "relighting_object_level.tensoir_lpips": -0.1107,
         "relighting_object_level.training_iterations": -0.0
       },
@@ -324,9 +324,9 @@
       "ssim": 0.8911229737102986,
       "lpips": 0.18669150292873382,
       "iters": 300,
-      "rank_score": 1.5649,
+      "rank_score": 1.5885,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 1.3071,
+        "relighting_object_level.tensoir_psnr": 1.3307,
         "relighting_object_level.tensoir_ssim": 0.0445,
         "relighting_object_level.tensoir_lpips": 0.2133,
         "relighting_object_level.training_iterations": -0.0
@@ -342,11 +342,11 @@
       "ssim": 0.8342128156125546,
       "lpips": 0.0,
       "iters": 300,
-      "rank_score": 0.8663,
+      "rank_score": 0.8664,
       "parts": {
         "relighting_object_level.tensoir_psnr": 0.0,
         "relighting_object_level.tensoir_ssim": 0.0,
-        "relighting_object_level.tensoir_lpips": 0.8663,
+        "relighting_object_level.tensoir_lpips": 0.8664,
         "relighting_object_level.training_iterations": -0.0
       },
       "experiments_present": [
@@ -360,11 +360,11 @@
       "ssim": 0.95,
       "lpips": 0.05,
       "iters": 300,
-      "rank_score": 3.5821,
+      "rank_score": 3.6326,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 2.8001,
-        "relighting_object_level.tensoir_ssim": 0.0906,
-        "relighting_object_level.tensoir_lpips": 0.6914,
+        "relighting_object_level.tensoir_psnr": 2.8507,
+        "relighting_object_level.tensoir_ssim": 0.0904,
+        "relighting_object_level.tensoir_lpips": 0.6915,
         "relighting_object_level.training_iterations": -0.0
       },
       "experiments_present": [
@@ -378,11 +378,11 @@
       "ssim": 0.95,
       "lpips": 0.05,
       "iters": 300,
-      "rank_score": 3.5821,
+      "rank_score": 3.6326,
       "parts": {
-        "relighting_object_level.tensoir_psnr": 2.8001,
-        "relighting_object_level.tensoir_ssim": 0.0906,
-        "relighting_object_level.tensoir_lpips": 0.6914,
+        "relighting_object_level.tensoir_psnr": 2.8507,
+        "relighting_object_level.tensoir_ssim": 0.0904,
+        "relighting_object_level.tensoir_lpips": 0.6915,
         "relighting_object_level.training_iterations": -0.0
       },
       "experiments_present": [
@@ -396,11 +396,11 @@
       "ssim": 0.14347616693936288,
       "lpips": 0.369707182943821,
       "iters": 120,
-      "rank_score": -2.3973,
+      "rank_score": -2.4226,
       "parts": {
-        "relighting_object_level.tensoir_psnr": -1.4564,
-        "relighting_object_level.tensoir_ssim": -0.5407,
-        "relighting_object_level.tensoir_lpips": -0.4268,
+        "relighting_object_level.tensoir_psnr": -1.4827,
+        "relighting_object_level.tensoir_ssim": -0.5395,
+        "relighting_object_level.tensoir_lpips": -0.4269,
         "relighting_object_level.training_iterations": 0.0265
       },
       "experiments_present": [
@@ -414,9 +414,9 @@
       "ssim": 0.8300770303606988,
       "lpips": 0.25063640281558036,
       "iters": 300,
-      "rank_score": -0.1373,
+      "rank_score": -0.1395,
       "parts": {
-        "relighting_object_level.tensoir_psnr": -0.1237,
+        "relighting_object_level.tensoir_psnr": -0.126,
         "relighting_object_level.tensoir_ssim": -0.0032,
         "relighting_object_level.tensoir_lpips": -0.0104,
         "relighting_object_level.training_iterations": -0.0
